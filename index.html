@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Mindrew — Intelligent Infinite Whiteboard</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/kalam@5.0.8/300.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/kalam@5.0.8/400.css" />
@@ -561,14 +561,14 @@
       border-top: 2.5px solid transparent;
     }
 
-    @media (max-width: 1200px) {
-      .dock-shell { bottom: 60px; }
+    @media (hover: none) {
+      .tool-btn:hover { transform: none; background: transparent; }
+      .dock-undo-btn:hover { transform: none; }
+      .tool-btn::before { display: none !important; }
     }
 
-    @media (max-width: 680px) {
-      .dock-undo-btn { display: none; }
-      .left-toolbar { overflow-x: auto; overflow-y: hidden; }
-      .tool-btn::before { display: none; }
+    @media (max-width: 1200px) and (min-width: 769px) {
+      .dock-shell { bottom: 60px; }
     }
 
     /* Contextual macOS Glass Tool Options Pill (above dock) */
@@ -764,7 +764,7 @@
     .more-tool-item svg { width: 19px; height: 19px; flex-shrink: 0; }
     .more-tool-item::before { display: none !important; }
 
-    @media (max-width: 1200px) {
+    @media (max-width: 1200px) and (min-width: 769px) {
       .tool-options-bar { bottom: 118px; }
     }
 
@@ -1672,37 +1672,125 @@
 
     @media (max-width: 900px) {
       .hide-md { display: none !important; }
-      .right-sidebar { width: 220px; }
+      .right-sidebar { width: 240px; }
       .minimap-wrap { width: 128px; height: 84px; }
     }
 
-    @media (max-width: 640px) {
+    @media (max-width: 768px) {
       .hide-sm { display: none !important; }
-      .top-bar { top: 8px; left: 8px; right: 8px; }
-      .left-toolbar {
+      .minimap-wrap { display: none !important; }
+      .bottom-bar { display: none !important; }
+
+      .top-bar {
+        top: max(8px, env(safe-area-inset-top));
+        left: 8px;
+        right: 8px;
+        height: 40px;
+        gap: 6px;
+      }
+      .top-bar-group {
+        height: 38px;
+        padding: 3px 5px;
+        gap: 2px;
+        border-radius: 12px;
+      }
+      .brand-btn { padding: 3px 6px; gap: 6px; font-size: 12.5px; }
+      .board-name-input { width: 88px; font-size: 12px; padding: 3px 5px; }
+      .top-bar .icon-btn { width: 30px; height: 30px; }
+      .top-bar .btn-sm { padding: 4px 8px; height: 30px; }
+
+      .dock-shell {
+        bottom: max(12px, env(safe-area-inset-bottom));
         left: 50%;
-        top: auto;
-        bottom: 58px;
         transform: translateX(-50%);
-        flex-direction: row;
-        max-width: calc(100vw - 16px);
+        max-width: calc(100vw - 14px);
+        gap: 6px;
+      }
+      .dock-undo-btn {
+        display: inline-flex;
+        width: 40px;
+        height: 46px;
+        border-radius: 14px;
+      }
+      .left-toolbar {
+        position: static;
+        transform: none;
+        height: 46px;
+        padding: 4px 6px;
+        gap: 1px;
+        border-radius: 15px;
+        max-width: calc(100vw - 64px);
         overflow-x: auto;
         overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
       }
-      .tool-sep { width: 1px; height: 22px; margin: 0 3px; }
+      .left-toolbar::-webkit-scrollbar { display: none; }
+      .tool-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        flex-shrink: 0;
+      }
+      .tool-btn svg { width: 20px; height: 20px; }
+      .tool-sep { width: 1px; height: 22px; margin: 0 3px; flex-shrink: 0; }
+      .tool-btn::before { display: none !important; }
+
+      .tool-options-bar {
+        bottom: calc(66px + env(safe-area-inset-bottom));
+        max-width: calc(100vw - 16px);
+        padding: 5px 9px;
+        gap: 6px;
+        border-radius: 13px;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .flyout {
+        max-width: calc(100vw - 16px);
+        max-height: 54vh;
+        overflow-y: auto;
+      }
+      .more-tools-grid {
+        grid-template-columns: repeat(3, minmax(76px, 1fr));
+      }
+
+      .empty-hint {
+        width: min(420px, calc(100vw - 24px));
+        padding: 18px 16px 20px;
+        border-radius: 20px;
+      }
+      .showcase-visual { height: 66px; margin-bottom: 8px; }
+      .empty-hint h2 { font-size: 15px; }
+      .empty-hint p { font-size: 12px; }
+      .showcase-hint-cta { font-size: 10.5px; }
+
       .right-sidebar {
         top: auto;
-        bottom: 108px;
+        bottom: calc(66px + env(safe-area-inset-bottom));
         left: 8px;
         right: 8px;
         width: auto;
-        height: 44vh;
+        height: 46vh;
+        max-height: 380px;
+        border-radius: 16px;
       }
       .right-sidebar.collapsed {
         transform: translateY(calc(100% + 120px));
       }
-      .minimap-wrap { display: none !important; }
-      .board-name-input { width: 105px; }
+
+      .recog-popup {
+        max-width: calc(100vw - 20px);
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+    }
+
+    @media (max-width: 460px) {
+      .board-name-input { display: none; }
+      .top-bar .top-bar-group:first-child .divider-v { display: none; }
+      .empty-hint { padding: 15px 14px 18px; }
+      .showcase-footer { flex-direction: column; gap: 6px; }
+      .modal-card { width: calc(100vw - 24px); max-height: 82vh; padding: 16px; }
     }
   </style>
 </head>
@@ -5495,6 +5583,9 @@
         laserRaf = requestAnimationFrame(tick);
       }
 
+      const activeTouches = new Map();
+      let pinchState = null;
+
       canvas.addEventListener('pointerdown', (e) => {
         closeAllFlyouts();
         hideContextMenu();
@@ -5505,7 +5596,30 @@
         const sy = e.clientY - rect.top;
         const w = screenToWorld(sx, sy);
 
-        canvas.setPointerCapture(e.pointerId);
+        try { canvas.setPointerCapture(e.pointerId); } catch {}
+
+        if (e.pointerType === 'touch') {
+          activeTouches.set(e.pointerId, { x: sx, y: sy });
+          if (activeTouches.size === 2) {
+            draftElement = null;
+            marqueeRect = null;
+            const pts = Array.from(activeTouches.values());
+            const midX = (pts[0].x + pts[1].x) / 2;
+            const midY = (pts[0].y + pts[1].y) / 2;
+            const d = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+            const cam = getCamera();
+            pinchState = {
+              startDist: d,
+              startZoom: cam.zoom,
+              lastMidX: midX,
+              lastMidY: midY,
+            };
+            interaction = { mode: 'pinch' };
+            render();
+            return;
+          }
+          if (activeTouches.size > 2) return;
+        }
 
         // Pan via Hand tool, Spacebar, or Middle click
         if (state.tool === 'hand' || state.isSpaceDown || e.button === 1) {
@@ -5663,10 +5777,34 @@
       });
 
       canvas.addEventListener('pointermove', (e) => {
-        if (!interaction) return;
         const rect = canvas.getBoundingClientRect();
         const sx = e.clientX - rect.left;
         const sy = e.clientY - rect.top;
+
+        if (e.pointerType === 'touch' && activeTouches.has(e.pointerId)) {
+          activeTouches.set(e.pointerId, { x: sx, y: sy });
+          if (interaction && interaction.mode === 'pinch' && activeTouches.size === 2 && pinchState) {
+            const pts = Array.from(activeTouches.values());
+            const midX = (pts[0].x + pts[1].x) / 2;
+            const midY = (pts[0].y + pts[1].y) / 2;
+            const d = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+            const cam = getCamera();
+            cam.x -= (midX - pinchState.lastMidX) / cam.zoom;
+            cam.y -= (midY - pinchState.lastMidY) / cam.zoom;
+            const before = screenToWorld(midX, midY);
+            cam.zoom = Math.max(0.15, Math.min(5, pinchState.startZoom * (d / pinchState.startDist)));
+            const after = screenToWorld(midX, midY);
+            cam.x += before.x - after.x;
+            cam.y += before.y - after.y;
+            pinchState.lastMidX = midX;
+            pinchState.lastMidY = midY;
+            updateZoomReadout();
+            render();
+            return;
+          }
+        }
+
+        if (!interaction || interaction.mode === 'pinch') return;
         const w = screenToWorld(sx, sy);
 
         if (interaction.mode === 'pan') {
@@ -5766,8 +5904,25 @@
         }
       });
 
-      canvas.addEventListener('pointerup', () => {
+      function clearTouchPointer(e) {
+        if (e.pointerType === 'touch') {
+          activeTouches.delete(e.pointerId);
+          if (activeTouches.size < 2) pinchState = null;
+        }
+      }
+
+      canvas.addEventListener('pointercancel', (e) => {
+        clearTouchPointer(e);
+        if (interaction && interaction.mode === 'pinch') interaction = null;
+      });
+
+      canvas.addEventListener('pointerup', (e) => {
+        clearTouchPointer(e);
         if (!interaction) return;
+        if (interaction.mode === 'pinch') {
+          if (activeTouches.size === 0) interaction = null;
+          return;
+        }
         const mode = interaction.mode;
         interaction = null;
         canvas.style.cursor = state.tool === 'hand' || state.isSpaceDown ? 'grab' : (state.tool === 'select' ? 'default' : 'crosshair');
