@@ -112,6 +112,7 @@
       display: block;
       width: 100%;
       height: 100%;
+      touch-action: none;
     }
 
     /* Inline Text Editor Overlay */
@@ -1676,10 +1677,15 @@
       .minimap-wrap { width: 128px; height: 84px; }
     }
 
+    .show-mobile-more { display: none !important; }
+    .mobile-quick-bar { display: none; }
+
     @media (max-width: 768px) {
       .hide-sm { display: none !important; }
       .minimap-wrap { display: none !important; }
       .bottom-bar { display: none !important; }
+      .mobile-more-only { display: none !important; }
+      .show-mobile-more { display: flex !important; }
 
       .top-bar {
         top: max(8px, env(safe-area-inset-top));
@@ -1690,58 +1696,123 @@
       }
       .top-bar-group {
         height: 38px;
-        padding: 3px 5px;
+        padding: 3px 6px;
         gap: 2px;
-        border-radius: 12px;
+        border-radius: 13px;
       }
-      .brand-btn { padding: 3px 6px; gap: 6px; font-size: 12.5px; }
+      .brand-btn { padding: 3px 6px; gap: 6px; font-size: 13px; }
       .board-name-input { width: 88px; font-size: 12px; padding: 3px 5px; }
       .top-bar .icon-btn { width: 30px; height: 30px; }
       .top-bar .btn-sm { padding: 4px 8px; height: 30px; }
 
+      /* Mobile Quick Strip (Recognize, Smart Math, Zoom - / 100% / +) */
+      .mobile-quick-bar {
+        position: fixed;
+        top: calc(52px + env(safe-area-inset-top));
+        left: 8px;
+        right: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        pointer-events: none;
+        z-index: 26;
+      }
+      .mobile-quick-pill {
+        pointer-events: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        height: 32px;
+        padding: 3px 6px;
+        border-radius: 11px;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(242, 245, 250, 0.64) 100%);
+        backdrop-filter: blur(22px) saturate(190%);
+        -webkit-backdrop-filter: blur(22px) saturate(190%);
+        border: 1px solid rgba(255, 255, 255, 0.85);
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      }
+      [data-theme="dark"] .mobile-quick-pill {
+        background: linear-gradient(180deg, rgba(44, 48, 58, 0.78) 0%, rgba(24, 27, 34, 0.80) 100%);
+        border-color: rgba(255, 255, 255, 0.14);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      }
+      .mobile-quick-pill .mode-pill {
+        height: 24px;
+        padding: 0 8px;
+        font-size: 11px;
+        border-radius: 8px;
+      }
+      .mbl-zoom-btn {
+        width: 24px;
+        height: 24px;
+        border-radius: 7px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+      .mbl-zoom-btn:active { background: var(--bg-hover); }
+      .mbl-zoom-readout {
+        min-width: 38px;
+        text-align: center;
+        font-size: 11px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: var(--text-primary);
+        padding: 2px 3px;
+        border-radius: 6px;
+      }
+
+      /* Clean Full-Width Thumb-Friendly Mobile Dock */
       .dock-shell {
         bottom: max(12px, env(safe-area-inset-bottom));
-        left: 50%;
-        transform: translateX(-50%);
-        max-width: calc(100vw - 14px);
-        gap: 6px;
+        left: 10px;
+        right: 10px;
+        width: auto;
+        max-width: 440px;
+        margin: 0 auto;
+        transform: none;
+        gap: 8px;
+        justify-content: center;
       }
       .dock-undo-btn {
         display: inline-flex;
-        width: 40px;
-        height: 46px;
-        border-radius: 14px;
+        width: 46px;
+        height: 54px;
+        border-radius: 18px;
+        flex-shrink: 0;
       }
       .left-toolbar {
         position: static;
         transform: none;
-        height: 46px;
-        padding: 4px 6px;
-        gap: 1px;
-        border-radius: 15px;
-        max-width: calc(100vw - 64px);
-        overflow-x: auto;
-        overflow-y: hidden;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
+        flex: 1;
+        justify-content: space-around;
+        height: 54px;
+        padding: 5px 8px;
+        gap: 2px;
+        border-radius: 20px;
+        max-width: none;
+        overflow: visible;
       }
-      .left-toolbar::-webkit-scrollbar { display: none; }
       .tool-btn {
-        width: 36px;
-        height: 36px;
-        border-radius: 10px;
+        width: 42px;
+        height: 42px;
+        border-radius: 13px;
         flex-shrink: 0;
       }
-      .tool-btn svg { width: 20px; height: 20px; }
-      .tool-sep { width: 1px; height: 22px; margin: 0 3px; flex-shrink: 0; }
+      .tool-btn svg { width: 22px; height: 22px; }
+      .tool-sep { display: none; }
       .tool-btn::before { display: none !important; }
 
       .tool-options-bar {
-        bottom: calc(66px + env(safe-area-inset-bottom));
+        bottom: calc(74px + env(safe-area-inset-bottom));
         max-width: calc(100vw - 16px);
-        padding: 5px 9px;
-        gap: 6px;
-        border-radius: 13px;
+        padding: 6px 10px;
+        gap: 7px;
+        border-radius: 15px;
         -webkit-overflow-scrolling: touch;
       }
 
@@ -1949,6 +2020,25 @@
       </div>
     </header>
 
+    <!-- Mobile Quick Bar (Recognize, Smart Math, Zoom controls) -->
+    <div class="mobile-quick-bar" aria-label="Mobile quick controls">
+      <div class="mobile-quick-pill">
+        <button class="mode-pill on" id="mbl-pill-recog" title="Toggle Intelligent Recognition">
+          <span class="dot"></span>
+          <span>Recognize</span>
+        </button>
+        <button class="mode-pill on" id="mbl-pill-math" title="Toggle Smart Math">
+          <span class="dot"></span>
+          <span>Math</span>
+        </button>
+      </div>
+      <div class="mobile-quick-pill">
+        <button class="mbl-zoom-btn" id="mbl-zoom-out" aria-label="Zoom out">−</button>
+        <button class="mbl-zoom-readout" id="mbl-zoom-reset" aria-label="Reset zoom">100%</button>
+        <button class="mbl-zoom-btn" id="mbl-zoom-in" aria-label="Zoom in">+</button>
+      </div>
+    </div>
+
     <!-- Contextual Tool Options Pill (Ink Size, Color, Opacity, Eraser, Font, Sticky, etc.) -->
     <div class="tool-options-bar" id="tool-options-bar" aria-label="Tool options"></div>
 
@@ -2022,7 +2112,7 @@
         </button>
 
         <!-- 6. Text -->
-        <button class="tool-btn" data-tool="text" data-tip="Text (T)" aria-label="Text">
+        <button class="tool-btn mobile-more-only" data-tool="text" data-tip="Text (T)" aria-label="Text">
           <svg viewBox="0 0 24 24">
             <defs><linearGradient id="i-txt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#475569"/><stop offset="55%" stop-color="#1e293b"/><stop offset="100%" stop-color="#09090b"/></linearGradient></defs>
             <path d="M5 7.5V4.5h14v3h-1.8V6.3h-4.1v11.9h2.2V20H8.7v-1.8h2.2V6.3H6.8v1.2H5z" fill="url(#i-txt)"/>
@@ -2030,7 +2120,7 @@
         </button>
 
         <!-- 7. Sticky Note -->
-        <button class="tool-btn" data-tool="sticky" data-tip="Sticky Note (N)" aria-label="Sticky Note">
+        <button class="tool-btn mobile-more-only" data-tool="sticky" data-tip="Sticky Note (N)" aria-label="Sticky Note">
           <svg viewBox="0 0 24 24">
             <defs>
               <linearGradient id="i-stk" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#facc15"/><stop offset="100%" stop-color="#ea580c"/></linearGradient>
@@ -2043,7 +2133,7 @@
         </button>
 
         <!-- 8. Smart Table -->
-        <button class="tool-btn" id="btn-table-tool" data-tool="table" data-tip="Smart Table (G)" aria-label="Smart Table">
+        <button class="tool-btn mobile-more-only" id="btn-table-tool" data-tool="table" data-tip="Smart Table (G)" aria-label="Smart Table">
           <svg viewBox="0 0 24 24">
             <defs>
               <linearGradient id="i-tbl-hdr" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#34d399"/><stop offset="100%" stop-color="#059669"/></linearGradient>
@@ -2074,6 +2164,18 @@
     <div class="flyout ui-surface" id="more-tools-flyout">
       <div class="flyout-title">More Tools</div>
       <div class="more-tools-grid">
+        <button class="more-tool-item tool-btn show-mobile-more" data-tool="text">
+          <svg viewBox="0 0 24 24"><path d="M5 7.5V4.5h14v3h-1.8V6.3h-4.1v11.9h2.2V20H8.7v-1.8h2.2V6.3H6.8v1.2H5z" fill="currentColor"/></svg>
+          <span>Text</span>
+        </button>
+        <button class="more-tool-item tool-btn show-mobile-more" data-tool="sticky">
+          <svg viewBox="0 0 24 24"><path d="M5.5 3.5h13a2.2 2.2 0 0 1 2.2 2.2v9.1L14.8 20.7H5.5a2.2 2.2 0 0 1-2.2-2.2V5.7a2.2 2.2 0 0 1 2.2-2.2z" fill="#facc15"/><path d="M14.8 20.7v-4.2a1.7 1.7 0 0 1 1.7-1.7h4.2l-5.9 5.9z" fill="#fef08a"/></svg>
+          <span>Sticky</span>
+        </button>
+        <button class="more-tool-item show-mobile-more" id="btn-mbl-table">
+          <svg viewBox="0 0 24 24"><rect x="3.2" y="4" width="17.6" height="16" rx="3.2" fill="#f1f5f9" stroke="#059669" stroke-width="1.2"/><path d="M3.2 7.2A3.2 3.2 0 0 1 6.4 4h11.2a3.2 3.2 0 0 1 3.2 3.2v2.3H3.2V7.2z" fill="#10b981"/><path d="M3.6 14.5h16.8M9.2 9.5v10.2M14.8 9.5v10.2" stroke="rgba(15,23,42,0.28)" stroke-width="1.15"/></svg>
+          <span>Table</span>
+        </button>
         <button class="more-tool-item tool-btn" data-tool="hand">
           <svg viewBox="0 0 24 24"><defs><linearGradient id="i-hand" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0%" stop-color="#fff7ed"/><stop offset="45%" stop-color="#fed7aa"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs><path d="M17.4 11V6.8a1.35 1.35 0 0 0-2.7 0v4.2m0-1V4.8a1.35 1.35 0 0 0-2.7 0v5.2m0 .4V6.2a1.35 1.35 0 0 0-2.7 0v7.2l-1.7-1.7a1.45 1.45 0 0 0-2.1 2l3.6 4.2a6.1 6.1 0 0 0 4.6 2.1h.9a6.1 6.1 0 0 0 6.1-6.1V9.3a1.35 1.35 0 0 0-2.7 0V11z" fill="url(#i-hand)" stroke="#b45309" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span>Hand (H)</span>
@@ -3797,13 +3899,13 @@
           const pStart = pts[0];
           const pEnd = pts[pts.length - 1];
 
-          // End of overbar must be in the upper half and toward the right side
-          if ((pEnd.y - b.y) > b.h * 0.52) return null;
-          if ((pEnd.x - b.x) < b.w * 0.65) return null;
+          // End of overbar must be in the upper portion and toward the right side
+          if ((pEnd.y - b.y) > b.h * 0.60) return null;
+          if ((pEnd.x - b.x) < b.w * 0.60) return null;
 
           // Reject characters like 'r' that start at the very top-left without a wide overbar
           const startTopFrac = (pStart.y - b.y) / b.h;
-          if (startTopFrac < 0.18 && b.w < b.h * 0.95) return null;
+          if (startTopFrac < 0.18 && b.w < b.h * 0.90) return null;
 
           // Find bottom-most valley (V point) in the left-to-middle portion of the stroke
           let idxBot = 0;
@@ -3813,14 +3915,14 @@
           if (idxBot >= pts.length - 2) return null;
           const pBot = pts[idxBot];
           const botFracX = (pBot.x - b.x) / b.w;
-          if (botFracX > 0.68) return null;
+          if (botFracX > 0.72) return null;
 
           // Find top-left shoulder corner AFTER pBot by maximizing signed perpendicular
-          // height UP-LEFT from the chord pBot -> pEnd (works even if overbar slants up or down!)
+          // height UP-LEFT from the chord pBot -> pEnd (works even if overbar slants or is very long!)
           const vx = pEnd.x - pBot.x;
           const vy = pEnd.y - pBot.y;
           const chordLen = Math.hypot(vx, vy);
-          if (chordLen < 12 || vx < b.w * 0.30) return null;
+          if (chordLen < 12 || vx < b.w * 0.25) return null;
 
           let idxShoulder = idxBot + 1;
           let bestCross = -Infinity;
@@ -3834,13 +3936,14 @@
             }
           }
           const perpDist = bestCross / chordLen;
-          if (perpDist < chordLen * 0.11) return null; // rejects straight V or checkmark without overbar
+          // Use min(chordLen * 0.11, b.h * 0.28) so very long overbars (e.g. √(123+456)) still pass!
+          if (perpDist < Math.min(chordLen * 0.11, b.h * 0.28)) return null;
 
           const pShoulder = pts[idxShoulder];
           const rise = pBot.y - pShoulder.y;
-          if (rise < b.h * 0.52) return null;
+          if (rise < b.h * 0.48) return null;
           // Shoulder must be to the right of (or directly above) the bottom valley, never left of it (rules out reversed 5 / S)
-          if (pShoulder.x < pBot.x - b.w * 0.05) return null;
+          if (pShoulder.x < pBot.x - b.w * 0.08) return null;
 
           // Rising stem pBot -> pShoulder must be reasonably straight and never bulge past pShoulder (rules out 5 / S bellies)
           let stemLen = 0, maxStemX = -Infinity;
@@ -3849,23 +3952,26 @@
             if (pts[i].x > maxStemX) maxStemX = pts[i].x;
           }
           const stemDirect = dist(pBot, pShoulder);
-          if (stemDirect < 10 || stemLen > stemDirect * 1.35) return null;
-          if (maxStemX > pShoulder.x + b.w * 0.12) return null;
+          if (stemDirect < 10 || stemLen > stemDirect * 1.58) return null;
+          if (maxStemX > pShoulder.x + b.w * 0.16) return null;
 
           // Overbar runs rightward from pShoulder to pEnd and stays in the upper half
           const barW = pEnd.x - pShoulder.x;
-          if (barW < b.w * 0.20) return null;
-          if (Math.abs(pEnd.y - pShoulder.y) > Math.max(b.h * 0.45, barW * 0.48)) return null;
+          if (barW < b.w * 0.18) return null;
+          if (Math.abs(pEnd.y - pShoulder.y) > Math.max(b.h * 0.50, barW * 0.52)) return null;
 
-          // Ensure the stroke doesn't plunge back down after the shoulder (rules out 5, 7, M, N)
+          // Ensure the stroke doesn't plunge back down across the main overbar (rules out 5, 7, M, N)
+          // while tolerating a small trailing downward hook at the very right end of √‾‾╮
           const barBaseY = Math.max(pShoulder.y, pEnd.y);
+          const hookStart = idxShoulder + Math.floor((pts.length - idxShoulder) * 0.80);
           for (let i = idxShoulder; i < pts.length; i++) {
-            if (pts[i].y - barBaseY > b.h * 0.35) return null;
+            const limit = i >= hookStart ? b.h * 0.48 : b.h * 0.36;
+            if (pts[i].y - barBaseY > limit) return null;
           }
 
           // Require either a left check-tick drop OR a genuinely wide overbar
           const startDrop = pBot.y - pStart.y;
-          if (startDrop < b.h * 0.08 && barW < b.h * 0.55) return null;
+          if (startDrop < b.h * 0.06 && barW < b.h * 0.36) return null;
 
           return {
             barLeft: pShoulder.x,
@@ -3902,9 +4008,9 @@
         function splitByRadical(strokes) {
           const classifyAround = (rad, skipSet) => {
             const inside = [], before = [], after = [];
-            const leftPad = Math.max(12, rad.box.h * 0.25);
-            const rightPad = Math.max(24, rad.box.h * 0.45);
-            const botPad = Math.max(24, rad.box.h * 0.35);
+            const leftPad = Math.max(18, rad.box.h * 0.35);
+            const rightPad = Math.max(32, rad.box.h * 0.55);
+            const botPad = Math.max(28, rad.box.h * 0.40);
             for (let j = 0; j < strokes.length; j++) {
               if (skipSet.has(j)) continue;
               const sb = bbox(strokes[j].points);
@@ -4996,7 +5102,10 @@
 
         // Update empty state visibility
         document.getElementById('empty-hint').classList.toggle('hidden', els.length > 0 || !!draftElement);
-        document.getElementById('btn-zoom-reset').textContent = `${Math.round(cam.zoom * 100)}%`;
+        const zPct = `${Math.round(cam.zoom * 100)}%`;
+        document.getElementById('btn-zoom-reset').textContent = zPct;
+        const mblZ = document.getElementById('mbl-zoom-reset');
+        if (mblZ) mblZ.textContent = zPct;
 
         if (state.minimapOpen) renderMinimap();
       }
@@ -5316,8 +5425,9 @@
           }
         }
 
-        // 2. Multi-stroke Arrow & Multi-stroke Shapes (Rectangle, Square, Diamond, Triangle, Circle/Ellipse)
-        if (recogOn && state.settings.recogShape && batch.length >= 2 && batch.length <= 6) {
+        // 2. Multi-stroke Arrow & Multi-stroke Shapes (skip if batch contains a √ radical!)
+        const hasRadBatch = batch.length >= 2 && (Recognizer.splitByRadical(batch) || batch.some(s => Recognizer.detectRadicalStroke(s.points)));
+        if (recogOn && state.settings.recogShape && batch.length >= 2 && batch.length <= 6 && !hasRadBatch) {
           if (batch.length <= 3) {
             const arr = Recognizer.recognizeArrow(batch);
             if (arr) {
@@ -5798,7 +5908,6 @@
             cam.y += before.y - after.y;
             pinchState.lastMidX = midX;
             pinchState.lastMidY = midY;
-            updateZoomReadout();
             render();
             return;
           }
@@ -6821,6 +6930,10 @@
         document.getElementById('board-name').value = currentPage().name;
         document.getElementById('pill-recog').classList.toggle('on', state.settings.recogMaster);
         document.getElementById('pill-math').classList.toggle('on', state.settings.mathMaster);
+        const mR = document.getElementById('mbl-pill-recog');
+        const mM = document.getElementById('mbl-pill-math');
+        if (mR) mR.classList.toggle('on', state.settings.recogMaster);
+        if (mM) mM.classList.toggle('on', state.settings.mathMaster);
 
         const sel = getElements().filter(e => state.selectedIds.has(e.id));
         const hasSel = sel.length > 0;
@@ -7012,6 +7125,24 @@
       document.getElementById('btn-zoom-in').addEventListener('click', () => setZoom(getCamera().zoom * 1.2));
       document.getElementById('btn-zoom-out').addEventListener('click', () => setZoom(getCamera().zoom / 1.2));
       document.getElementById('btn-zoom-reset').addEventListener('click', () => setZoom(1));
+      const mblZIn = document.getElementById('mbl-zoom-in');
+      const mblZOut = document.getElementById('mbl-zoom-out');
+      const mblZRes = document.getElementById('mbl-zoom-reset');
+      if (mblZIn) mblZIn.addEventListener('click', () => setZoom(getCamera().zoom * 1.2));
+      if (mblZOut) mblZOut.addEventListener('click', () => setZoom(getCamera().zoom / 1.2));
+      if (mblZRes) mblZRes.addEventListener('click', () => setZoom(1));
+      const mblRecog = document.getElementById('mbl-pill-recog');
+      const mblMath = document.getElementById('mbl-pill-math');
+      if (mblRecog) mblRecog.addEventListener('click', () => document.getElementById('pill-recog').click());
+      if (mblMath) mblMath.addEventListener('click', () => document.getElementById('pill-math').click());
+      const mblTblBtn = document.getElementById('btn-mbl-table');
+      if (mblTblBtn) {
+        mblTblBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          closeAllFlyouts();
+          positionFlyoutNear(document.getElementById('table-flyout'), document.getElementById('btn-more-tools'));
+        });
+      }
 
       document.getElementById('btn-fit').addEventListener('click', () => {
         const els = getElements();
