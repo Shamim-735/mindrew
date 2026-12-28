@@ -97,6 +97,7 @@
       position: relative;
       width: 100vw;
       height: 100vh;
+      height: 100dvh;
       overflow: hidden;
     }
 
@@ -120,11 +121,12 @@
       position: absolute;
       display: none;
       z-index: 40;
+      box-sizing: border-box;
       background: transparent;
       border: 1.5px solid var(--accent);
-      border-radius: 4px;
+      border-radius: 6px;
       outline: none;
-      resize: none;
+      resize: both;
       overflow: hidden;
       padding: 4px 6px;
       line-height: 1.3;
@@ -162,10 +164,10 @@
     /* Top Bar */
     .top-bar {
       position: fixed;
-      top: 12px;
+      top: 10px;
       left: 12px;
       right: 12px;
-      height: 44px;
+      height: 36px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -178,29 +180,52 @@
       pointer-events: auto;
       display: flex;
       align-items: center;
-      gap: 4px;
-      height: 42px;
-      padding: 4px 6px;
-      border-radius: var(--radius-md);
+      gap: 2px;
+      height: 34px;
+      padding: 3px 5px;
+      border-radius: 12px;
+    }
+
+    .top-bar .icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+    }
+
+    .top-bar .icon-btn svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .top-bar .divider-v {
+      height: 15px;
+      margin: 0 3px;
+    }
+
+    .top-bar .mode-pill {
+      height: 24px;
+      padding: 0 8px;
+      font-size: 11.5px;
+      border-radius: 8px;
     }
 
     .brand-btn {
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 4px 8px;
-      border-radius: var(--radius-sm);
-      font-weight: 650;
+      gap: 6px;
+      padding: 3px 7px;
+      border-radius: 8px;
+      font-weight: 600;
       letter-spacing: -0.02em;
-      font-size: 13px;
+      font-size: 12.5px;
     }
 
     .brand-btn:hover { background: var(--bg-hover); }
 
     .brand-mark {
-      width: 22px;
-      height: 22px;
-      border-radius: 6px;
+      width: 19px;
+      height: 19px;
+      border-radius: 5px;
       background: var(--text-primary);
       color: var(--bg-canvas);
       display: inline-flex;
@@ -476,23 +501,25 @@
       color: #f3f4f6;
     }
 
-    .tool-btn:hover {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(244, 246, 251, 0.78) 100%);
-      border-color: rgba(255, 255, 255, 0.95);
-      box-shadow:
-        0 10px 20px -4px rgba(15, 23, 42, 0.18),
-        0 3px 6px rgba(15, 23, 42, 0.08),
-        inset 0 1px 0 #ffffff;
-      transform: translateY(-6px) scale(1.13);
-      z-index: 5;
-    }
+    @media (hover: hover) and (pointer: fine) {
+      .tool-btn:hover {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(244, 246, 251, 0.78) 100%);
+        border-color: rgba(255, 255, 255, 0.95);
+        box-shadow:
+          0 10px 20px -4px rgba(15, 23, 42, 0.18),
+          0 3px 6px rgba(15, 23, 42, 0.08),
+          inset 0 1px 0 #ffffff;
+        transform: translateY(-6px) scale(1.13);
+        z-index: 5;
+      }
 
-    [data-theme="dark"] .tool-btn:hover {
-      background: linear-gradient(180deg, rgba(78, 84, 102, 0.85) 0%, rgba(46, 50, 64, 0.82) 100%);
-      border-color: rgba(255, 255, 255, 0.24);
-      box-shadow:
-        0 12px 24px -4px rgba(0, 0, 0, 0.55),
-        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      [data-theme="dark"] .tool-btn:hover {
+        background: linear-gradient(180deg, rgba(78, 84, 102, 0.85) 0%, rgba(46, 50, 64, 0.82) 100%);
+        border-color: rgba(255, 255, 255, 0.24);
+        box-shadow:
+          0 12px 24px -4px rgba(0, 0, 0, 0.55),
+          inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      }
     }
 
     .tool-btn:active {
@@ -512,6 +539,44 @@
       border-color: rgba(255, 255, 255, 0.20);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
     }
+
+    .left-toolbar.dock-drop-active {
+      border-color: var(--accent) !important;
+      box-shadow:
+        0 0 0 3px var(--accent-soft),
+        0 20px 44px -10px rgba(37, 99, 235, 0.30),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.95) !important;
+    }
+
+    .more-tool-item[draggable="true"] {
+      cursor: grab;
+    }
+    .more-tool-item[draggable="true"]:active {
+      cursor: grabbing;
+    }
+    .more-tool-item.is-dragging,
+    .tool-btn.is-dragging {
+      opacity: 0.45;
+      transform: scale(0.92);
+    }
+    .more-tool-item.pinned-hidden {
+      display: none !important;
+    }
+    .flyout-hint {
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--text-muted);
+      opacity: 0.78;
+      margin-left: auto;
+    }
+    .flyout-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px 4px 6px;
+    }
+    .flyout-title-row .flyout-title { padding: 0; }
 
     .tool-btn svg {
       width: 22px;
@@ -603,11 +668,67 @@
 
     .tool-options-bar::-webkit-scrollbar { display: none; }
 
+    [data-theme="dark"] .icon-text-glyph {
+      fill: #f8fafc !important;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
+    }
+
     .tool-options-bar.open {
       display: flex;
       opacity: 1;
       pointer-events: auto;
-      transform: translateX(-50%) translateY(0);
+      transform: translateX(-50%) translateY(0) scale(1);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, padding 0.22s ease, border-radius 0.22s ease;
+    }
+
+    .tool-options-bar.open.shrunk {
+      padding: 4px 12px;
+      border-radius: 999px;
+      transform: translateX(-50%) translateY(7px) scale(0.92);
+      opacity: 0.88;
+      cursor: pointer;
+    }
+
+    .tool-options-bar.open.shrunk:hover {
+      opacity: 1;
+      transform: translateX(-50%) translateY(4px) scale(0.96);
+    }
+
+    .opt-full-content {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tool-options-bar.shrunk .opt-full-content {
+      display: none;
+    }
+
+    .opt-mini-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .tool-options-bar.shrunk .opt-mini-pill {
+      display: inline-flex;
+    }
+
+    .opt-mini-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(15, 23, 42, 0.22);
+      flex-shrink: 0;
+    }
+
+    [data-theme="dark"] .opt-mini-dot {
+      border-color: rgba(255, 255, 255, 0.45);
     }
 
     [data-theme="dark"] .tool-options-bar {
@@ -1225,9 +1346,8 @@
       background: linear-gradient(180deg, rgba(38, 42, 52, 0.76) 0%, rgba(22, 24, 31, 0.80) 100%);
       border-color: rgba(255, 255, 255, 0.12);
       box-shadow:
-        0 24px 52px rgba(0, 0, 0, 0.50),
-        0 0 0 1px rgba(0, 0, 0, 0.4),
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.14);
+        0 8px 20px rgba(0, 0, 0, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.10);
     }
 
     .empty-hint.hidden {
@@ -1671,14 +1791,81 @@
 
     .text-input-sm:focus { border-color: var(--accent); }
 
+    .show-mobile-more { display: none !important; }
+    .mobile-quick-bar { display: none; }
+
     @media (max-width: 900px) {
       .hide-md { display: none !important; }
       .right-sidebar { width: 240px; }
       .minimap-wrap { width: 128px; height: 84px; }
-    }
 
-    .show-mobile-more { display: none !important; }
-    .mobile-quick-bar { display: none; }
+      /* Mobile/Tablet Quick Strip (visible whenever center top-bar hides at <=900px) */
+      .mobile-quick-bar {
+        position: fixed;
+        top: calc(52px + env(safe-area-inset-top));
+        left: 8px;
+        right: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        pointer-events: none;
+        z-index: 26;
+      }
+      .mobile-quick-pill {
+        pointer-events: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        height: 32px;
+        padding: 3px 6px;
+        border-radius: 11px;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(242, 245, 250, 0.64) 100%);
+        backdrop-filter: blur(22px) saturate(190%);
+        -webkit-backdrop-filter: blur(22px) saturate(190%);
+        border: 1px solid rgba(255, 255, 255, 0.85);
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      }
+      [data-theme="dark"] .mobile-quick-pill {
+        background: linear-gradient(180deg, rgba(44, 48, 58, 0.78) 0%, rgba(24, 27, 34, 0.80) 100%);
+        border-color: rgba(255, 255, 255, 0.14);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      }
+      .mobile-quick-pill .mode-pill {
+        height: 24px;
+        padding: 0 8px;
+        font-size: 11px;
+        border-radius: 8px;
+      }
+      .mbl-zoom-btn {
+        width: 24px;
+        height: 24px;
+        border-radius: 7px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+      .mbl-zoom-btn:disabled { opacity: 0.35; pointer-events: none; }
+      .mbl-zoom-btn:active { background: var(--bg-hover); }
+      .mbl-zoom-readout {
+        min-width: 38px;
+        text-align: center;
+        font-size: 11px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: var(--text-primary);
+        padding: 2px 3px;
+        border-radius: 6px;
+      }
+      .toast {
+        top: calc(92px + env(safe-area-inset-top));
+        max-width: calc(100vw - 24px);
+        text-align: center;
+      }
+    }
 
     @media (max-width: 768px) {
       .hide-sm { display: none !important; }
@@ -1813,8 +2000,11 @@
         padding: 6px 10px;
         gap: 7px;
         border-radius: 15px;
+        overflow-x: auto;
+        scrollbar-width: none;
         -webkit-overflow-scrolling: touch;
       }
+      .tool-options-bar::-webkit-scrollbar { display: none; }
 
       .flyout {
         max-width: calc(100vw - 16px);
@@ -1837,7 +2027,7 @@
 
       .right-sidebar {
         top: auto;
-        bottom: calc(66px + env(safe-area-inset-bottom));
+        bottom: calc(74px + env(safe-area-inset-bottom));
         left: 8px;
         right: 8px;
         width: auto;
@@ -1861,7 +2051,41 @@
       .top-bar .top-bar-group:first-child .divider-v { display: none; }
       .empty-hint { padding: 15px 14px 18px; }
       .showcase-footer { flex-direction: column; gap: 6px; }
-      .modal-card { width: calc(100vw - 24px); max-height: 82vh; padding: 16px; }
+      .modal-card { width: calc(100vw - 20px); max-height: calc(100dvh - 28px); padding: 15px; }
+      .setting-row { flex-wrap: wrap; gap: 8px; }
+    }
+
+    @media (max-width: 380px) {
+      .dock-shell { left: 6px; right: 6px; gap: 6px; }
+      .dock-undo-btn { width: 40px; height: 48px; border-radius: 15px; }
+      .left-toolbar { height: 48px; padding: 4px 5px; border-radius: 17px; gap: 1px; }
+      .tool-btn { width: 36px; height: 36px; border-radius: 11px; }
+      .tool-btn svg { width: 20px; height: 20px; }
+      .tool-options-bar { bottom: calc(68px + env(safe-area-inset-bottom)); }
+      .right-sidebar { bottom: calc(68px + env(safe-area-inset-bottom)); }
+      .mobile-quick-pill { padding: 2px 5px; gap: 2px; height: 30px; }
+      .mobile-quick-pill .mode-pill { padding: 0 6px; font-size: 10.5px; }
+      .mbl-zoom-readout { min-width: 32px; font-size: 10.5px; }
+      .export-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-height: 520px) {
+      .top-bar { top: max(6px, env(safe-area-inset-top)); height: 34px; }
+      .top-bar-group { height: 34px; padding: 2px 5px; }
+      .mobile-quick-bar { top: calc(44px + env(safe-area-inset-top)); }
+      .mobile-quick-pill { height: 28px; }
+      .dock-shell { bottom: max(6px, env(safe-area-inset-bottom)); }
+      .dock-undo-btn { height: 44px; width: 40px; border-radius: 14px; }
+      .left-toolbar { height: 44px; padding: 3px 6px; border-radius: 16px; }
+      .tool-btn { width: 36px; height: 36px; border-radius: 11px; }
+      .tool-btn svg { width: 19px; height: 19px; }
+      .tool-options-bar { bottom: calc(56px + env(safe-area-inset-bottom)); }
+      .empty-hint { padding: 10px 14px 12px; width: min(380px, calc(100vw - 24px)); }
+      .showcase-visual { height: 44px; margin-bottom: 4px; }
+      .empty-hint h2 { font-size: 13.5px; margin-bottom: 2px; }
+      .empty-hint p { font-size: 11px; }
+      .modal-card { max-height: calc(100dvh - 16px); padding: 12px 14px; }
+      .toast { top: calc(78px + env(safe-area-inset-top)); }
     }
   </style>
 </head>
@@ -1961,18 +2185,16 @@
       <div class="top-bar-group ui-surface">
         <button class="brand-btn" id="btn-pages" title="Boards & Pages">
           <span class="brand-mark">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 19l7-7 3 3-7 7-3-3z"/>
               <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>
             </svg>
           </span>
           <span>Mindrew</span>
         </button>
-        <div class="divider-v"></div>
-        <input class="board-name-input" id="board-name" type="text" value="Untitled Board" aria-label="Board name" />
-        <span class="save-badge hide-sm" id="save-badge" title="Local autosave status">
+        <span class="save-badge" id="save-badge" title="Saved locally" style="padding:0 5px 0 2px;">
           <span class="save-dot"></span>
-          <span id="save-text">Saved</span>
+          <span id="save-text" style="display:none;">Saved</span>
         </span>
       </div>
 
@@ -2003,13 +2225,11 @@
         <button class="icon-btn" id="btn-theme" title="Toggle Light/Dark Theme">
           <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
-        <button class="btn-sm hide-sm" id="btn-share" title="Share board">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-          <span>Share</span>
+        <button class="icon-btn hide-sm" id="btn-share" title="Share board" aria-label="Share board">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
         </button>
-        <button class="btn-sm btn-primary" id="btn-export" title="Export board">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span class="hide-sm">Export</span>
+        <button class="icon-btn" id="btn-export" title="Export board" aria-label="Export board" style="color:var(--accent);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         </button>
         <button class="icon-btn" id="btn-settings" title="Smart Settings">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -2033,6 +2253,12 @@
         </button>
       </div>
       <div class="mobile-quick-pill">
+        <button class="mbl-zoom-btn" id="mbl-btn-redo" aria-label="Redo" title="Redo" disabled>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
+        </button>
+        <button class="mbl-zoom-btn" id="mbl-btn-math-pad" aria-label="Quick Math Input" title="Quick Math Input">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="16" x2="16" y2="16"/></svg>
+        </button>
         <button class="mbl-zoom-btn" id="mbl-zoom-out" aria-label="Zoom out">−</button>
         <button class="mbl-zoom-readout" id="mbl-zoom-reset" aria-label="Reset zoom">100%</button>
         <button class="mbl-zoom-btn" id="mbl-zoom-in" aria-label="Zoom in">+</button>
@@ -2115,7 +2341,7 @@
         <button class="tool-btn mobile-more-only" data-tool="text" data-tip="Text (T)" aria-label="Text">
           <svg viewBox="0 0 24 24">
             <defs><linearGradient id="i-txt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#475569"/><stop offset="55%" stop-color="#1e293b"/><stop offset="100%" stop-color="#09090b"/></linearGradient></defs>
-            <path d="M5 7.5V4.5h14v3h-1.8V6.3h-4.1v11.9h2.2V20H8.7v-1.8h2.2V6.3H6.8v1.2H5z" fill="url(#i-txt)"/>
+            <path class="icon-text-glyph" d="M5 7.5V4.5h14v3h-1.8V6.3h-4.1v11.9h2.2V20H8.7v-1.8h2.2V6.3H6.8v1.2H5z" fill="url(#i-txt)"/>
           </svg>
         </button>
 
@@ -2146,7 +2372,28 @@
           <span class="tool-caret"></span>
         </button>
 
-        <!-- 9. More Tools (3 dots) -->
+        <!-- 9. Minimal Laser Pointer (primary dock on big screens) -->
+        <button class="tool-btn mobile-more-only" data-tool="laser" data-tip="Laser (L)" aria-label="Laser Pointer">
+          <svg viewBox="0 0 24 24" fill="none" style="filter: drop-shadow(0 0 5px rgba(239, 68, 68, 0.65));">
+            <defs>
+              <radialGradient id="i-las-glow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ff4d4f" stop-opacity="0.72"/>
+                <stop offset="48%" stop-color="#ef4444" stop-opacity="0.28"/>
+                <stop offset="100%" stop-color="#ef4444" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="i-las-core" cx="38%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="42%" stop-color="#ff6b6b"/>
+                <stop offset="100%" stop-color="#dc2626"/>
+              </radialGradient>
+            </defs>
+            <circle cx="12" cy="12" r="9.5" fill="url(#i-las-glow)"/>
+            <circle cx="12" cy="12" r="4.2" fill="rgba(239, 68, 68, 0.28)"/>
+            <circle cx="12" cy="12" r="2.7" fill="url(#i-las-core)"/>
+          </svg>
+        </button>
+
+        <!-- 10. More Tools (3 dots) -->
         <button class="tool-btn" id="btn-more-tools" data-tip="More Tools" aria-label="More Tools">
           <svg viewBox="0 0 24 24" fill="currentColor">
             <circle cx="5.5" cy="12" r="1.8"/>
@@ -2162,7 +2409,10 @@
 
     <!-- More Tools Flyout (Hand, Pencil, Laser, Line, Arrow, Table, Image) -->
     <div class="flyout ui-surface" id="more-tools-flyout">
-      <div class="flyout-title">More Tools</div>
+      <div class="flyout-title-row">
+        <div class="flyout-title">More Tools</div>
+        <span class="flyout-hint hide-sm">Drag to dock</span>
+      </div>
       <div class="more-tools-grid">
         <button class="more-tool-item tool-btn show-mobile-more" data-tool="text">
           <svg viewBox="0 0 24 24"><path d="M5 7.5V4.5h14v3h-1.8V6.3h-4.1v11.9h2.2V20H8.7v-1.8h2.2V6.3H6.8v1.2H5z" fill="currentColor"/></svg>
@@ -2176,27 +2426,27 @@
           <svg viewBox="0 0 24 24"><rect x="3.2" y="4" width="17.6" height="16" rx="3.2" fill="#f1f5f9" stroke="#059669" stroke-width="1.2"/><path d="M3.2 7.2A3.2 3.2 0 0 1 6.4 4h11.2a3.2 3.2 0 0 1 3.2 3.2v2.3H3.2V7.2z" fill="#10b981"/><path d="M3.6 14.5h16.8M9.2 9.5v10.2M14.8 9.5v10.2" stroke="rgba(15,23,42,0.28)" stroke-width="1.15"/></svg>
           <span>Table</span>
         </button>
-        <button class="more-tool-item tool-btn" data-tool="hand">
+        <button class="more-tool-item tool-btn show-mobile-more" data-tool="laser">
+          <svg viewBox="0 0 24 24" fill="none" style="filter: drop-shadow(0 0 5px rgba(239, 68, 68, 0.65));"><circle cx="12" cy="12" r="9.5" fill="url(#i-las-glow)"/><circle cx="12" cy="12" r="4.2" fill="rgba(239, 68, 68, 0.28)"/><circle cx="12" cy="12" r="2.7" fill="url(#i-las-core)"/></svg>
+          <span>Laser (L)</span>
+        </button>
+        <button class="more-tool-item tool-btn" data-tool="hand" data-pin-tool="hand" data-pin-label="Hand (H)" draggable="true">
           <svg viewBox="0 0 24 24"><defs><linearGradient id="i-hand" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0%" stop-color="#fff7ed"/><stop offset="45%" stop-color="#fed7aa"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs><path d="M17.4 11V6.8a1.35 1.35 0 0 0-2.7 0v4.2m0-1V4.8a1.35 1.35 0 0 0-2.7 0v5.2m0 .4V6.2a1.35 1.35 0 0 0-2.7 0v7.2l-1.7-1.7a1.45 1.45 0 0 0-2.1 2l3.6 4.2a6.1 6.1 0 0 0 4.6 2.1h.9a6.1 6.1 0 0 0 6.1-6.1V9.3a1.35 1.35 0 0 0-2.7 0V11z" fill="url(#i-hand)" stroke="#b45309" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span>Hand (H)</span>
         </button>
-        <button class="more-tool-item tool-btn" data-tool="pencil">
+        <button class="more-tool-item tool-btn" data-tool="pencil" data-pin-tool="pencil" data-pin-label="Pencil (B)" draggable="true">
           <svg viewBox="0 0 24 24"><defs><linearGradient id="i-pnc-body" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient><linearGradient id="i-pnc-era" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fda4af"/><stop offset="100%" stop-color="#e11d48"/></linearGradient></defs><path d="M16.8 3.6a2.1 2.1 0 0 1 3 3l-1.4 1.4-3-3 1.4-1.4z" fill="url(#i-pnc-era)"/><path d="M15.4 5l3 3-1.4 1.4-3-3L15.4 5z" fill="#cbd5e1"/><path d="M14 6.4l3 3L8.8 17.6l-3-3L14 6.4z" fill="url(#i-pnc-body)"/><path d="M5.8 14.6l3 3-4.6 1.6 1.6-4.6z" fill="#fde68a"/><path d="M4.2 19.2l1.8-.6-1.2-1.2-.6 1.8z" fill="#1e293b"/></svg>
           <span>Pencil (B)</span>
         </button>
-        <button class="more-tool-item tool-btn" data-tool="laser">
-          <svg viewBox="0 0 24 24"><defs><radialGradient id="i-las-dot" cx="40%" cy="40%" r="60%"><stop offset="0%" stop-color="#ffffff"/><stop offset="40%" stop-color="#ff3b30"/><stop offset="100%" stop-color="#b91c1c"/></radialGradient><linearGradient id="i-las-wand" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#334155"/><stop offset="100%" stop-color="#94a3b8"/></linearGradient></defs><circle cx="17.2" cy="6.8" r="5.2" fill="rgba(239,68,68,0.18)"/><line x1="11.5" y1="12.5" x2="16.5" y2="7.5" stroke="#ef4444" stroke-width="2" stroke-linecap="round"/><path d="M4.2 17.6l5.8-5.8 2.2 2.2-5.8 5.8a1.55 1.55 0 0 1-2.2-2.2z" fill="url(#i-las-wand)"/><circle cx="17.2" cy="6.8" r="2.7" fill="url(#i-las-dot)"/></svg>
-          <span>Laser (L)</span>
-        </button>
-        <button class="more-tool-item tool-btn" data-tool="line">
+        <button class="more-tool-item tool-btn" data-tool="line" data-pin-tool="line" data-pin-label="Line (I)" draggable="true">
           <svg viewBox="0 0 24 24"><defs><radialGradient id="i-node" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#93c5fd"/><stop offset="60%" stop-color="#2563eb"/><stop offset="100%" stop-color="#1e40af"/></radialGradient></defs><line x1="5.5" y1="18.5" x2="18.5" y2="5.5" stroke="#334155" stroke-width="2.4" stroke-linecap="round"/><circle cx="5.5" cy="18.5" r="3" fill="url(#i-node)" stroke="#ffffff" stroke-width="1.2"/><circle cx="18.5" cy="5.5" r="3" fill="url(#i-node)" stroke="#ffffff" stroke-width="1.2"/></svg>
           <span>Line (I)</span>
         </button>
-        <button class="more-tool-item tool-btn" data-tool="arrow">
+        <button class="more-tool-item tool-btn" data-tool="arrow" data-pin-tool="arrow" data-pin-label="Arrow (A)" draggable="true">
           <svg viewBox="0 0 24 24"><defs><linearGradient id="i-arr" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#6366f1"/><stop offset="55%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs><path d="M5.2 18.8L16.8 7.2" stroke="url(#i-arr)" stroke-width="2.8" stroke-linecap="round"/><path d="M10.5 5.2h8.3v8.3l-2.6-2.6-3.1-3.1-2.6-2.6z" fill="url(#i-arr)"/></svg>
           <span>Arrow (A)</span>
         </button>
-        <button class="more-tool-item" id="btn-image-upload">
+        <button class="more-tool-item" id="btn-image-upload" data-pin-tool="image" data-pin-label="Image" draggable="true">
           <svg viewBox="0 0 24 24"><defs><linearGradient id="i-img-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#bae6fd"/><stop offset="100%" stop-color="#0ea5e9"/></linearGradient><linearGradient id="i-img-m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#34d399"/><stop offset="100%" stop-color="#047857"/></linearGradient></defs><rect x="3.2" y="4" width="17.6" height="16" rx="3.4" fill="url(#i-img-sky)" stroke="#ffffff" stroke-width="1.2"/><circle cx="8.6" cy="9" r="2.1" fill="#fef08a"/><path d="M3.8 17.5l4.9-5.3 3.4 3.5 3-3.4 5.1 5.2a2.5 2.5 0 0 1-2.4 2H6.2a2.5 2.5 0 0 1-2.4-2z" fill="url(#i-img-m1)"/></svg>
           <span>Image</span>
         </button>
@@ -2457,12 +2707,20 @@
           <div class="setting-group">
             <div class="setting-group-title">Canvas & Appearance</div>
             <div class="setting-row">
-              <div class="setting-row-info"><strong>Theme</strong><small>Light, dark, or match your system</small></div>
-              <select class="text-input-sm" id="set-theme" style="width:120px;">
+              <div class="setting-row-info"><strong>Theme</strong><small>Auto by local time, light, dark, or system</small></div>
+              <select class="text-input-sm" id="set-theme" style="width:132px;">
+                <option value="auto">Auto (Time)</option>
                 <option value="light">Light</option>
                 <option value="dark">Dark</option>
                 <option value="system">System</option>
               </select>
+            </div>
+            <div class="setting-row" id="theme-schedule-row">
+              <div class="setting-row-info"><strong>Auto Switch Times</strong><small>Light &amp; Dark schedule (uses local time)</small></div>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+                <label style="display:flex;align-items:center;gap:4px;font-size:11.5px;color:var(--text-secondary);">Light <input type="time" class="text-input-sm" id="set-theme-light-start" value="06:00" style="width:98px;padding:3px 6px;" /></label>
+                <label style="display:flex;align-items:center;gap:4px;font-size:11.5px;color:var(--text-secondary);">Dark <input type="time" class="text-input-sm" id="set-theme-dark-start" value="18:00" style="width:98px;padding:3px 6px;" /></label>
+              </div>
             </div>
             <div class="setting-row">
               <div class="setting-row-info"><strong>Grid Style</strong><small>Background visual alignment guide</small></div>
@@ -3857,23 +4115,12 @@
           return null;
         }
 
-        function recognizeTable(strokes) {
-          if (strokes.length < 4) return null;
-          const horiz = [], vert = [];
-          for (const s of strokes) {
-            const pts = s.points;
-            if (!pts || pts.length < 2) continue;
-            const len = pathLength(pts);
-            const d = dist(pts[0], pts[pts.length - 1]);
-            if (d / (len || 1) < 0.84) continue;
-            const dx = Math.abs(pts[pts.length - 1].x - pts[0].x);
-            const dy = Math.abs(pts[pts.length - 1].y - pts[0].y);
-            const b = bbox(pts);
-            if (dx > dy * 3 && b.w > 70) horiz.push(b.y + b.h / 2);
-            else if (dy > dx * 3 && b.h > 70) vert.push(b.x + b.w / 2);
-          }
-          if (horiz.length < 2 || vert.length < 2) return null;
+        function recognizeTable(strokes, existingOuterBox = null) {
+          if (!strokes || strokes.length === 0) return null;
+          if (!existingOuterBox && strokes.length < 2) return null;
+
           const cluster = (vals, gap = 22) => {
+            if (vals.length === 0) return [];
             const sorted = vals.slice().sort((a, b) => a - b);
             const out = [sorted[0]];
             for (let i = 1; i < sorted.length; i++) {
@@ -3881,13 +4128,119 @@
             }
             return out;
           };
-          const hLines = cluster(horiz);
-          const vLines = cluster(vert);
-          if (hLines.length < 2 || vLines.length < 2) return null;
+
+          const classifyLine = (pts) => {
+            if (!pts || pts.length < 2) return null;
+            const len = pathLength(pts);
+            const d = dist(pts[0], pts[pts.length - 1]);
+            if (d / (len || 1) < 0.82) return null;
+            const dx = Math.abs(pts[pts.length - 1].x - pts[0].x);
+            const dy = Math.abs(pts[pts.length - 1].y - pts[0].y);
+            const b = bbox(pts);
+            if (dx > dy * 2.2 && b.w >= 42) return { dir: 'h', pos: b.y + b.h / 2, span: b.w, b };
+            if (dy > dx * 2.2 && b.h >= 42) return { dir: 'v', pos: b.x + b.w / 2, span: b.h, b };
+            return null;
+          };
+
+          // Case A: Outer rectangle (either an existing canvas rect OR a drawn outer rectangle stroke) + interior dividers
+          let outerBox = existingOuterBox ? { ...existingOuterBox, maxX: existingOuterBox.x + existingOuterBox.w, maxY: existingOuterBox.y + existingOuterBox.h } : null;
+          let outerIdx = -1;
+
+          if (!outerBox && strokes.length >= 2) {
+            const allBox = strokesBbox(strokes);
+            let bestArea = 0;
+            for (let i = 0; i < strokes.length; i++) {
+              const pts = strokes[i].points;
+              if (!pts || pts.length < 4) continue;
+              if (classifyLine(pts)) continue;
+              const sb = bbox(pts);
+              if (sb.w < 80 || sb.h < 50) continue;
+              const area = sb.w * sb.h;
+              const isRectLike = (() => {
+                const shp = recognizeShape(pts);
+                if (shp && (shp.shape === 'rect' || shp.shape === 'square')) return true;
+                // Also accept rough closed outer frame whose endpoints meet near a corner
+                const dEnds = dist(pts[0], pts[pts.length - 1]);
+                const perim = 2 * (sb.w + sb.h);
+                const pLen = pathLength(pts);
+                return dEnds <= Math.max(45, Math.hypot(sb.w, sb.h) * 0.25) && pLen >= perim * 0.78 && pLen <= perim * 1.35;
+              })();
+              if (isRectLike && area > bestArea && sb.w >= allBox.w * 0.72 && sb.h >= allBox.h * 0.72) {
+                bestArea = area;
+                outerBox = sb;
+                outerIdx = i;
+              }
+            }
+          }
+
+          if (outerBox) {
+            const horiz = [outerBox.y, outerBox.maxY];
+            const vert = [outerBox.x, outerBox.maxX];
+            let dividerCount = 0;
+            let nonDividerCount = 0;
+            const padX = Math.max(18, outerBox.w * 0.14);
+            const padY = Math.max(18, outerBox.h * 0.14);
+
+            for (let i = 0; i < strokes.length; i++) {
+              if (i === outerIdx) continue;
+              const ln = classifyLine(strokes[i].points);
+              if (!ln) { nonDividerCount++; continue; }
+              if (ln.dir === 'h' && ln.span >= outerBox.w * 0.45 && ln.b.x >= outerBox.x - padX && ln.b.maxX <= outerBox.maxX + padX && ln.pos >= outerBox.y - 12 && ln.pos <= outerBox.maxY + 12) {
+                horiz.push(ln.pos);
+                dividerCount++;
+              } else if (ln.dir === 'v' && ln.span >= outerBox.h * 0.45 && ln.b.y >= outerBox.y - padY && ln.b.maxY <= outerBox.maxY + padY && ln.pos >= outerBox.x - 12 && ln.pos <= outerBox.maxX + 12) {
+                vert.push(ln.pos);
+                dividerCount++;
+              } else {
+                nonDividerCount++;
+              }
+            }
+
+            if (dividerCount >= 1 && nonDividerCount === 0) {
+              const hLines = cluster(horiz, Math.max(18, outerBox.h * 0.09));
+              const vLines = cluster(vert, Math.max(18, outerBox.w * 0.09));
+              const rows = Math.max(1, Math.min(8, hLines.length - 1));
+              const cols = Math.max(1, Math.min(8, vLines.length - 1));
+              if (rows * cols >= 2) {
+                return {
+                  kind: 'table',
+                  label: `Table ${rows}×${cols}`,
+                  rows,
+                  cols,
+                  confidence: 0.92,
+                  box: { x: outerBox.x, y: outerBox.y, w: outerBox.w, h: outerBox.h },
+                };
+              }
+            }
+          }
+
+          // Case B: All individual straight horizontal & vertical lines forming a grid
+          if (strokes.length < 4) return null;
+          const horiz = [], vert = [];
+          let nonLine = 0;
+          for (const s of strokes) {
+            const ln = classifyLine(s.points);
+            if (!ln) { nonLine++; continue; }
+            if (ln.dir === 'h' && ln.span >= 55) horiz.push(ln.pos);
+            else if (ln.dir === 'v' && ln.span >= 55) vert.push(ln.pos);
+            else nonLine++;
+          }
+          if (nonLine > 0 || horiz.length < 2 || vert.length < 2) return null;
           const box = strokesBbox(strokes);
-          const rows = Math.max(1, Math.min(8, hLines.length - 1));
-          const cols = Math.max(1, Math.min(8, vLines.length - 1));
-          return { kind: 'table', label: `Table ${rows}×${cols}`, rows, cols, confidence: 0.88, box };
+          const hLines = cluster(horiz, Math.max(18, box.h * 0.09));
+          const vLines = cluster(vert, Math.max(18, box.w * 0.09));
+          if (hLines.length < 2 || vLines.length < 2) return null;
+
+          // Detect whether outer border lines were drawn (vs open '#' grid)
+          const hasTopBorder = (hLines[0] - box.y) <= Math.max(24, box.h * 0.16);
+          const hasBotBorder = (box.maxY - hLines[hLines.length - 1]) <= Math.max(24, box.h * 0.16);
+          const hasLeftBorder = (vLines[0] - box.x) <= Math.max(24, box.w * 0.16);
+          const hasRightBorder = (box.maxX - vLines[vLines.length - 1]) <= Math.max(24, box.w * 0.16);
+
+          const rows = Math.max(1, Math.min(8, (hasTopBorder && hasBotBorder) ? (hLines.length - 1) : (hLines.length + 1)));
+          const cols = Math.max(1, Math.min(8, (hasLeftBorder && hasRightBorder) ? (vLines.length - 1) : (vLines.length + 1)));
+          if (rows * cols < 2) return null;
+          return { kind: 'table', label: `Table ${rows}×${cols}`, rows, cols, confidence: 0.90, box };
         }
 
         /* ---- 2D. Geometric Square-Root (√) Overbar Detector ---- */
@@ -3941,19 +4294,30 @@
 
           const pShoulder = pts[idxShoulder];
           const rise = pBot.y - pShoulder.y;
-          if (rise < b.h * 0.48) return null;
-          // Shoulder must be to the right of (or directly above) the bottom valley, never left of it (rules out reversed 5 / S)
-          if (pShoulder.x < pBot.x - b.w * 0.08) return null;
+          if (rise < b.h * 0.45) return null;
+          // Allow natural backward-slanted √ stems (where top-left corner sits left of the bottom valley)
+          if (pShoulder.x < pBot.x - Math.max(b.w * 0.38, b.h * 0.55)) return null;
 
-          // Rising stem pBot -> pShoulder must be reasonably straight and never bulge past pShoulder (rules out 5 / S bellies)
-          let stemLen = 0, maxStemX = -Infinity;
+          // Rising stem pBot -> pShoulder must be straight with NO rightward belly bulge (rules out 5 / S bellies)
+          const stemDirect = dist(pBot, pShoulder);
+          if (stemDirect < 10) return null;
+          const sx = (pShoulder.x - pBot.x) / stemDirect;
+          const sy = (pShoulder.y - pBot.y) / stemDirect;
+          // Right-hand normal to upward stem vector (sx, sy) in screen coords (+y down) is (-sy, sx)
+          let stemLen = 0, maxRightBulge = 0, maxLeftBulge = 0;
           for (let i = idxBot + 1; i <= idxShoulder; i++) {
             stemLen += dist(pts[i - 1], pts[i]);
-            if (pts[i].x > maxStemX) maxStemX = pts[i].x;
+            const dx = pts[i].x - pBot.x;
+            const dy = pts[i].y - pBot.y;
+            const rightBulge = dx * (-sy) + dy * sx;
+            if (rightBulge > maxRightBulge) maxRightBulge = rightBulge;
+            if (-rightBulge > maxLeftBulge) maxLeftBulge = -rightBulge;
           }
-          const stemDirect = dist(pBot, pShoulder);
-          if (stemDirect < 10 || stemLen > stemDirect * 1.58) return null;
-          if (maxStemX > pShoulder.x + b.w * 0.16) return null;
+          const isBackSlant = pShoulder.x < pBot.x - b.w * 0.04;
+          const maxStraightRatio = isBackSlant ? 1.28 : 1.48;
+          if (stemLen > stemDirect * maxStraightRatio) return null;
+          if (maxRightBulge > Math.max(stemDirect * 0.18, b.h * 0.16)) return null;
+          if (maxLeftBulge > Math.max(stemDirect * 0.24, b.h * 0.22)) return null;
 
           // Overbar runs rightward from pShoulder to pEnd and stays in the upper half
           const barW = pEnd.x - pShoulder.x;
@@ -3998,8 +4362,11 @@
             if (idxBot === 0 || idxBot >= arr.length - 1) return null;
             const p0 = arr[0], pBot = arr[idxBot], pEnd = arr[arr.length - 1];
             if (pBot.y - p0.y < b.h * 0.14) return null;
-            if (pBot.y - pEnd.y < b.h * 0.55) return null;
-            if (pEnd.x - pBot.x < 2) return null;
+            if (pBot.y - pEnd.y < b.h * 0.52) return null;
+            if (pEnd.x < pBot.x - b.h * 0.50) return null;
+            let stemL = 0;
+            for (let i = idxBot + 1; i < arr.length; i++) stemL += dist(arr[i - 1], arr[i]);
+            if (stemL > dist(pBot, pEnd) * 1.28) return null;
             return { peak: pEnd, bottomY: pBot.y, box: b };
           };
           return checkOne(pts) || checkOne([...pts].reverse());
@@ -4070,6 +4437,96 @@
                 }
               }
             }
+          }
+          return null;
+        }
+
+        /* ---- 2D1. Geometric Stacked Fraction (Vinculum) Detector (fixes 1/2, 1/2 + 1, (3+5)/2) ---- */
+        function splitByFraction(strokes) {
+          if (!strokes || strokes.length < 3) return null;
+          const candidates = [];
+          for (let i = 0; i < strokes.length; i++) {
+            const pts = strokes[i].points;
+            if (!pts || pts.length < 2) continue;
+            if (detectRadicalStroke(pts)) continue;
+            const b = bbox(pts);
+            if (b.w < 22) continue;
+            if (b.h > Math.max(22, b.w * 0.36)) continue;
+            const lin = strokeLinearity(pts);
+            if (lin < 0.85) continue;
+            const p0 = pts[0], p1 = pts[pts.length - 1];
+            const leftPt = p0.x <= p1.x ? p0 : p1;
+            const rightPt = p0.x <= p1.x ? p1 : p0;
+            candidates.push({ idx: i, b, leftPt, rightPt });
+          }
+          if (candidates.length === 0) return null;
+          // Prefer wider horizontal bars first (handles nested fractions cleanly)
+          candidates.sort((a, b) => b.b.w - a.b.w);
+
+          for (const cand of candidates) {
+            const { idx, b, leftPt, rightPt } = cand;
+            const spanX = Math.max(1, rightPt.x - leftPt.x);
+            const barYAt = (x) => {
+              const t = Math.max(0, Math.min(1, (x - leftPt.x) / spanX));
+              return leftPt.y + (rightPt.y - leftPt.y) * t;
+            };
+            const xPad = Math.max(10, b.w * 0.14);
+            const num = [], den = [], before = [], after = [];
+            let crossedBar = false;
+
+            for (let j = 0; j < strokes.length; j++) {
+              if (j === idx) continue;
+              const sb = bbox(strokes[j].points);
+              const cx = sb.x + sb.w / 2;
+              const cy = sb.y + sb.h / 2;
+              const overlapLeft = Math.max(sb.x, b.x - xPad);
+              const overlapRight = Math.min(sb.maxX, b.maxX + xPad);
+              const overlapW = Math.max(0, overlapRight - overlapLeft);
+              const inXSpan = (cx >= b.x - xPad && cx <= b.maxX + xPad) && (sb.w <= 4 || overlapW >= sb.w * 0.45);
+
+              if (inXSpan) {
+                const by = barYAt(cx);
+                // Reject if stroke crosses through the bar (e.g., '+' or 't')
+                if (sb.y < by - 8 && sb.maxY > by + 8) {
+                  crossedBar = true;
+                  break;
+                }
+                if (cy < by - 3 && sb.maxY <= by + Math.max(12, sb.h * 0.28)) {
+                  num.push(strokes[j]);
+                } else if (cy > by + 3 && sb.y >= by - Math.max(12, sb.h * 0.28)) {
+                  den.push(strokes[j]);
+                } else {
+                  crossedBar = true;
+                  break;
+                }
+              } else if (cx < b.x - xPad) {
+                before.push(strokes[j]);
+              } else {
+                after.push(strokes[j]);
+              }
+            }
+
+            if (crossedBar || num.length === 0 || den.length === 0) continue;
+
+            const nb = strokesBbox(num);
+            const db = strokesBbox(den);
+            // Reject '÷' (two tiny dots above and below a horizontal bar)
+            const numIsDot = nb.w < 14 && nb.h < 14 && nb.w < b.w * 0.25 && nb.h < b.w * 0.25;
+            const denIsDot = db.w < 14 && db.h < 14 && db.w < b.w * 0.25 && db.h < b.w * 0.25;
+            if (numIsDot && denIsDot) continue;
+
+            // Reject '≡' (three parallel horizontal bars)
+            if (num.length === 1 && den.length === 1 && nb.w > nb.h * 2.5 && db.w > db.h * 2.5 && strokeLinearity(num[0].points) >= 0.88 && strokeLinearity(den[0].points) >= 0.88) {
+              continue;
+            }
+
+            // Ensure numerator and denominator are reasonably close vertically to the bar
+            const topGap = barYAt(nb.x + nb.w / 2) - nb.maxY;
+            const botGap = db.y - barYAt(db.x + db.w / 2);
+            const maxGap = Math.max(75, b.w * 1.15);
+            if (topGap > maxGap || botGap > maxGap) continue;
+
+            return { barStroke: strokes[idx], barBox: b, num, den, before, after };
           }
           return null;
         }
@@ -4238,6 +4695,8 @@
 
             // Reference anchor = rightmost stroke in base (e.g. ')', 'x', '2', 'b')
             const ref = baseItems[baseItems.length - 1].b;
+            // Never treat a tiny decimal dot as a base anchor for a trailing superscript (fixes 3.6 -> 3⁶)
+            if (Math.max(ref.w, ref.h) < Math.max(14, baseBox.h * 0.24)) continue;
             const refCy = ref.y + ref.h / 2;
             const supCy = supBox.y + supBox.h / 2;
 
@@ -4267,6 +4726,60 @@
               sup: supItems.map(it => it.s),
               supBox,
               baseBox,
+            };
+          }
+          return null;
+        }
+
+        /* ---- 2D4. Geometric Decimal-Point (.) Detector (fixes 3.6 -> 3⁶ and 8.6 -> 8-6) ---- */
+        function splitByDecimalDot(strokes) {
+          if (!strokes || strokes.length < 3) return null;
+          const items = strokes.map((s, idx) => {
+            const b = bbox(s.points);
+            return { s, idx, b, cx: b.x + b.w / 2, cy: b.y + b.h / 2, len: pathLength(s.points) };
+          });
+          items.sort((a, b) => a.cx - b.cx);
+
+          for (let i = 1; i < items.length - 1; i++) {
+            const d = items[i];
+            const leftItems = items.slice(0, i);
+            const rightItems = items.slice(i + 1);
+            const lb = strokesBbox(leftItems.map(it => it.s));
+            const rb = strokesBbox(rightItems.map(it => it.s));
+            const neighborH = Math.max(24, (lb.h + rb.h) / 2);
+
+            // Must be a tiny dot/tap-mark (rules out real minus signs '-' which are wider)
+            if (d.b.w > Math.max(13, neighborH * 0.22)) continue;
+            if (d.b.h > Math.max(13, neighborH * 0.22)) continue;
+            if (Math.hypot(d.b.w, d.b.h) > Math.max(15, neighborH * 0.25)) continue;
+            if (d.len > Math.max(24, neighborH * 0.40)) continue;
+
+            // Must NOT overlap horizontally with any other stroke (protects 'i', 'j', '÷', ':')
+            let overlapsOtherX = false;
+            for (let j = 0; j < items.length; j++) {
+              if (j === i) continue;
+              const ob = items[j].b;
+              if (d.cx >= ob.x - 4 && d.cx <= ob.maxX + 4) {
+                overlapsOtherX = true;
+                break;
+              }
+            }
+            if (overlapsOtherX) continue;
+
+            // Must sit in the middle-to-baseline vertical band of the neighboring digits (not high like an apostrophe)
+            const topRef = Math.min(lb.y, rb.y);
+            const botRef = Math.max(lb.maxY, rb.maxY);
+            if (d.cy < topRef + neighborH * 0.36 || d.cy > botRef + neighborH * 0.20) continue;
+
+            // Immediate left and right neighbors shouldn't be tiny dots themselves
+            const nearL = leftItems[leftItems.length - 1];
+            const nearR = rightItems[0];
+            if (Math.max(nearL.b.w, nearL.b.h) < 14 || Math.max(nearR.b.w, nearR.b.h) < 14) continue;
+
+            return {
+              dotStroke: d.s,
+              left: leftItems.map(it => it.s),
+              right: rightItems.map(it => it.s),
             };
           }
           return null;
@@ -4396,8 +4909,10 @@
           recognizeCloudInk,
           splitByRadical,
           detectRadicalStroke,
+          splitByFraction,
           splitByPlus,
           splitTrailingSuperscript,
+          splitByDecimalDot,
           bbox,
           strokesBbox,
           dist,
@@ -4424,10 +4939,13 @@
         tremorAssist: false,
         mathMaster: true,
         mathAuto: true,
-        theme: 'light',
+        theme: 'auto',
+        themeLightStart: '06:00',
+        themeDarkStart: '18:00',
         gridStyle: 'dots',
         snapToGrid: false,
         autosave: true,
+        pinnedDockTools: [],
       };
 
       const state = {
@@ -4543,6 +5061,8 @@
       function updateHistoryButtons() {
         document.getElementById('btn-undo').disabled = state.history.length === 0;
         document.getElementById('btn-redo').disabled = state.redoStack.length === 0;
+        const mblRedoBtn = document.getElementById('mbl-btn-redo');
+        if (mblRedoBtn) mblRedoBtn.disabled = state.redoStack.length === 0;
       }
 
       function showToast(msg) {
@@ -4608,6 +5128,28 @@
       /* =========================================================
        * 5. ELEMENT GEOMETRY & HIT TESTING
        * ========================================================= */
+      function getWrappedTextLines(c, text, maxW) {
+        const rawLines = (text || '').split('\n');
+        if (!maxW || maxW <= 0) return rawLines;
+        const out = [];
+        for (const para of rawLines) {
+          if (!para) { out.push(''); continue; }
+          const words = para.split(' ');
+          let line = '';
+          for (const word of words) {
+            const test = line ? `${line} ${word}` : word;
+            if (c.measureText(test).width > maxW && line) {
+              out.push(line);
+              line = word;
+            } else {
+              line = test;
+            }
+          }
+          out.push(line);
+        }
+        return out.length ? out : [''];
+      }
+
       function getElBounds(el) {
         if (el.type === 'stroke') {
           const b = Recognizer.bbox(el.points);
@@ -4619,14 +5161,20 @@
           return { x: minX, y: minY, w: Math.max(8, Math.abs(el.x2 - el.x1)), h: Math.max(8, Math.abs(el.y2 - el.y1)) };
         }
         if (el.type === 'text') {
+          const fs = el.fontSize || 20;
+          const lineH = fs * 1.3;
           ctx.save();
-          ctx.font = `${el.fontWeight || 500} ${el.fontSize || 20}px ${el.fontFamily || 'Inter, sans-serif'}`;
-          const lines = (el.text || 'Text').split('\n');
+          ctx.font = `${el.fontWeight || 500} ${fs}px ${el.fontFamily || 'Inter, sans-serif'}`;
+          const wrapped = getWrappedTextLines(ctx, el.text || 'Text', el.w ? Math.max(40, el.w - 12) : null);
           let maxW = 24;
-          for (const ln of lines) maxW = Math.max(maxW, ctx.measureText(ln).width);
+          for (const ln of wrapped) maxW = Math.max(maxW, ctx.measureText(ln).width);
           ctx.restore();
-          const lineH = (el.fontSize || 20) * 1.3;
-          return { x: el.x, y: el.y, w: el.w || Math.ceil(maxW + 12), h: el.h || Math.ceil(lines.length * lineH + 8) };
+          const calcW = el.w ? Math.max(48, el.w) : Math.ceil(maxW + 14);
+          const naturalH = (isRecognizedHandwritingText(el) && wrapped.length === 1)
+            ? Math.ceil(fs * 1.08 + 4)
+            : Math.ceil(wrapped.length * lineH + 10);
+          const calcH = Math.max(el.h || 0, naturalH);
+          return { x: el.x, y: el.y, w: calcW, h: calcH };
         }
         return { x: el.x, y: el.y, w: el.w || 120, h: el.h || 80 };
       }
@@ -4663,23 +5211,35 @@
         return pointInRect(wx, wy, getElBounds(el), tol * 0.6);
       }
 
-      function getHandles(b) {
-        return [
+      function getHandles(b, el = null) {
+        const list = [
           { id: 'nw', x: b.x, y: b.y },
           { id: 'ne', x: b.x + b.w, y: b.y },
           { id: 'se', x: b.x + b.w, y: b.y + b.h },
           { id: 'sw', x: b.x, y: b.y + b.h },
           { id: 'rot', x: b.x + b.w / 2, y: b.y - 26 / getCamera().zoom },
         ];
+        if (el && el.type === 'text') {
+          list.push(
+            { id: 'w', x: b.x, y: b.y + b.h / 2 },
+            { id: 'e', x: b.x + b.w, y: b.y + b.h / 2 }
+          );
+        }
+        return list;
+      }
+
+      function isRecognizedHandwritingText(el) {
+        if (!el || el.type !== 'text') return false;
+        return Boolean(el.isRecognizedText || el.isMathResult || (!el.w && (el.fontFamily || '').includes('Kalam')));
       }
 
       function hitHandle(wx, wy) {
         if (state.selectedIds.size !== 1) return null;
         const el = getElements().find(e => state.selectedIds.has(e.id));
-        if (!el || el.locked || el.type === 'stroke' || el.type === 'line' || el.type === 'arrow') return null;
+        if (!el || el.locked || el.type === 'stroke' || el.type === 'line' || el.type === 'arrow' || isRecognizedHandwritingText(el)) return null;
         const b = getElBounds(el);
-        const r = 9 / getCamera().zoom;
-        for (const h of getHandles(b)) {
+        const r = 10 / getCamera().zoom;
+        for (const h of getHandles(b, el)) {
           if (Math.hypot(wx - h.x, wy - h.y) <= r) return { handle: h.id, el };
         }
         return null;
@@ -4886,15 +5446,37 @@
             c.textBaseline = 'middle';
             c.fillText(el.label, x + w / 2, y + h / 2);
           }
+        } else if (el.type === 'text-draft') {
+          const camZ = getCamera().zoom || 1;
+          c.strokeStyle = '#2563eb';
+          c.fillStyle = 'rgba(37, 99, 235, 0.06)';
+          c.lineWidth = 1.5 / camZ;
+          c.setLineDash([5 / camZ, 4 / camZ]);
+          c.beginPath();
+          c.roundRect ? c.roundRect(el.x, el.y, el.w, el.h, 6 / camZ) : c.rect(el.x, el.y, el.w, el.h);
+          c.fill();
+          c.stroke();
+          c.setLineDash([]);
+          if (el.w > 34 && el.h > 18) {
+            c.fillStyle = '#2563eb';
+            c.font = `600 ${11 / camZ}px Inter, sans-serif`;
+            c.textAlign = 'right';
+            c.textBaseline = 'top';
+            c.fillText(`${Math.round(el.w)} × ${Math.round(el.h)}`, el.x + el.w - 4 / camZ, el.y + el.h + 4 / camZ);
+          }
         } else if (el.type === 'text') {
+          if (editingTarget && editingTarget.kind === 'el' && editingTarget.el.id === el.id) {
+            c.restore();
+            return;
+          }
           const fs = el.fontSize || 20;
           c.font = `${el.fontWeight || 500} ${fs}px ${el.fontFamily || 'Inter, sans-serif'}`;
           c.fillStyle = el.isMathResult ? '#2563eb' : strokeCol;
           c.textAlign = 'left';
           c.textBaseline = 'top';
-          const lines = (el.text || '').split('\n');
+          const lines = getWrappedTextLines(c, el.text || '', el.w ? Math.max(40, el.w - 12) : null);
           lines.forEach((ln, i) => {
-            c.fillText(ln, el.x + 4, el.y + 4 + i * fs * 1.3);
+            c.fillText(ln, el.x + 6, el.y + 4 + i * fs * 1.3);
           });
         } else if (el.type === 'sticky') {
           c.shadowColor = 'rgba(15, 23, 42, 0.12)';
@@ -4940,19 +5522,27 @@
           }
           c.stroke();
 
-          c.fillStyle = strokeCol;
+          c.fillStyle = getCssVar('--text-primary') || strokeCol;
           c.textBaseline = 'middle';
-          c.textAlign = 'left';
+          c.textAlign = 'center';
+          const cellFs = Math.max(13, Math.min(22, Math.round(Math.min(ch * 0.40, cw * 0.24))));
           for (let r = 0; r < rows; r++) {
-            c.font = `${r === 0 ? 600 : 400} 13px Inter, sans-serif`;
+            c.font = `${r === 0 ? 600 : 400} ${cellFs}px 'Kalam', 'Inter', sans-serif`;
             for (let col = 0; col < cols; col++) {
               const txt = (el.cells && el.cells[r] && el.cells[r][col]) || '';
               if (txt) {
                 c.save();
                 c.beginPath();
-                c.rect(el.x + col * cw + 2, el.y + r * ch + 2, cw - 4, ch - 4);
+                c.rect(el.x + col * cw + 4, el.y + r * ch + 3, Math.max(10, cw - 8), Math.max(10, ch - 6));
                 c.clip();
-                c.fillText(txt, el.x + col * cw + 8, el.y + r * ch + ch / 2);
+                const cellLines = getWrappedTextLines(c, txt, Math.max(24, cw - 14));
+                const lh = cellFs * 1.24;
+                const totalH = cellLines.length * lh;
+                const startY = el.y + r * ch + ch / 2 - totalH / 2 + lh / 2;
+                const centerX = el.x + col * cw + cw / 2;
+                cellLines.forEach((ln, li) => {
+                  c.fillText(ln, centerX, startY + li * lh);
+                });
                 c.restore();
               }
             }
@@ -5002,6 +5592,7 @@
         const invZ = 1 / cam.zoom;
         const els = getElements().filter(e => state.selectedIds.has(e.id));
         if (els.length === 0) return;
+        if (els.length === 1 && editingTarget && editingTarget.kind === 'el' && editingTarget.el.id === els[0].id) return;
 
         let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
         for (const el of els) {
@@ -5011,14 +5602,25 @@
         }
 
         ctx.save();
+        if (els.length === 1 && isRecognizedHandwritingText(els[0])) {
+          ctx.strokeStyle = '#2563eb';
+          ctx.lineWidth = 2 * invZ;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(minX + 4 * invZ, maxY + 2 * invZ);
+          ctx.lineTo(maxX - 4 * invZ, maxY + 2 * invZ);
+          ctx.stroke();
+          ctx.restore();
+          return;
+        }
         ctx.strokeStyle = '#2563eb';
         ctx.lineWidth = 1.5 * invZ;
         ctx.setLineDash(els.length > 1 ? [5 * invZ, 4 * invZ] : []);
         ctx.strokeRect(minX - 4 * invZ, minY - 4 * invZ, (maxX - minX) + 8 * invZ, (maxY - minY) + 8 * invZ);
         ctx.setLineDash([]);
 
-        if (els.length === 1 && !els[0].locked && els[0].type !== 'stroke' && els[0].type !== 'line' && els[0].type !== 'arrow') {
-          const handles = getHandles({ x: minX, y: minY, w: maxX - minX, h: maxY - minY });
+        if (els.length === 1 && !els[0].locked && els[0].type !== 'stroke' && els[0].type !== 'line' && els[0].type !== 'arrow' && !isRecognizedHandwritingText(els[0])) {
+          const handles = getHandles({ x: minX, y: minY, w: maxX - minX, h: maxY - minY }, els[0]);
           const rot = handles.find(h => h.id === 'rot');
           ctx.beginPath();
           ctx.moveTo((minX + maxX) / 2, minY - 4 * invZ);
@@ -5032,6 +5634,9 @@
             ctx.beginPath();
             if (h.id === 'rot') {
               ctx.arc(h.x, h.y, 4.5 * invZ, 0, Math.PI * 2);
+            } else if (h.id === 'w' || h.id === 'e') {
+              const pw = 5 * invZ, ph = 14 * invZ;
+              ctx.roundRect ? ctx.roundRect(h.x - pw / 2, h.y - ph / 2, pw, ph, 2.5 * invZ) : ctx.rect(h.x - pw / 2, h.y - ph / 2, pw, ph);
             } else {
               const s = 7 * invZ;
               ctx.rect(h.x - s / 2, h.y - s / 2, s, s);
@@ -5181,7 +5786,7 @@
         return out;
       }
 
-      async function recognizeTextOrMathBatch(batch, allowSup = true) {
+      async function recognizeTextOrMathBatch(batch, allowSup = true, depth = 0) {
         const opts = { allowMath: state.settings.mathMaster, tremorAssist: state.settings.tremorAssist };
 
         // 1. Check standalone single-stroke √ BEFORE Cloud AI (prevents Cloud AI mistaking √ for 5)
@@ -5210,13 +5815,22 @@
               subRecog(radSplit.after),
             ]);
             if (insideTxt) {
-              const cleanInside = insideTxt
+              let mergedInside = insideTxt;
+              let mergedAfter = afterTxt;
+              if (/[+\-×÷*/]\s*$/.test(mergedInside) && mergedAfter) {
+                const mTerm = /^\s*(\([^)]*\)|\d+(?:\.\d+)?|[a-zA-Z])(.*)$/.exec(mergedAfter);
+                if (mTerm) {
+                  mergedInside = `${mergedInside} ${mTerm[1]}`.trim();
+                  mergedAfter = mTerm[2].trim();
+                }
+              }
+              const cleanInside = mergedInside
                 .replace(/(\d|\))\s*[xX]\s*(\d|\()/g, '$1 × $2')
                 .replace(/[oO]/g, '0')
                 .replace(/[lI]/g, '1');
               const hasInnerOp = /[+\-×÷*/]/.test(cleanInside);
               const rootPart = hasInnerOp ? `√(${cleanInside})` : `√${cleanInside}`;
-              const fullExpr = [beforeTxt, rootPart, afterTxt]
+              const fullExpr = [beforeTxt, rootPart, mergedAfter]
                 .filter(Boolean)
                 .join(' ')
                 .replace(/(\d|\))\s*[xX]\s*(\d|\()/g, '$1 × $2')
@@ -5244,6 +5858,123 @@
                 label: fullExpr,
                 confidence: 0.92,
                 margin: 0.4,
+                box,
+                source: 'cloud',
+                alts: [],
+              };
+            }
+          }
+        }
+
+        // 2A. Check for stacked vertical fractions (fixes 1/2, 1/2 + 1, 1/2 + 1/4, (3+5)/2)
+        if (depth < 4 && (state.settings.mathMaster || state.settings.recogMaster) && batch.length >= 3) {
+          const fracSplit = Recognizer.splitByFraction(batch);
+          if (fracSplit) {
+            const subPart = async (sub) => {
+              if (!sub || sub.length === 0) return '';
+              const r = await recognizeTextOrMathBatch(sub, true, depth + 1);
+              return r && r.text ? r.text.trim() : '';
+            };
+            const [beforeTxt, numTxt, denTxt, afterTxt] = await Promise.all([
+              subPart(fracSplit.before),
+              subPart(fracSplit.num),
+              subPart(fracSplit.den),
+              subPart(fracSplit.after),
+            ]);
+            const cleanFracAtom = (s) => {
+              if (!s) return '';
+              let t = s.trim()
+                .replace(/^[|lI!]$/, '1')
+                .replace(/^[oO]$/, '0')
+                .replace(/(\d|\))\s*[xX]\s*(\d|\()/g, '$1 × $2')
+                .replace(/\s*([+\-×÷*/])\s*/g, ' $1 ')
+                .replace(/\s+/g, ' ')
+                .trim();
+              return t;
+            };
+            const cNum = cleanFracAtom(numTxt);
+            const cDen = cleanFracAtom(denTxt);
+            if (cNum && cDen) {
+              const wrapIfCompound = (s) => (/[+\-×÷*/\s]/.test(s) && !(s.startsWith('(') && s.endsWith(')'))) ? `(${s})` : s;
+              const fracPart = `${wrapIfCompound(cNum)}/${wrapIfCompound(cDen)}`;
+              const fullExpr = [beforeTxt, fracPart, afterTxt]
+                .filter(Boolean)
+                .join(' ')
+                .replace(/(\d|\))\s*[xX]\s*(\d|\()/g, '$1 × $2')
+                .replace(/\s*([+\-×÷=])\s*/g, ' $1 ')
+                .replace(/\s+/g, ' ')
+                .trim();
+              const val = state.settings.mathMaster ? SafeMath.evaluate(fullExpr) : null;
+              const box = Recognizer.strokesBbox(batch);
+              if (val !== null) {
+                return {
+                  kind: 'math',
+                  text: fullExpr,
+                  result: val,
+                  label: `${fullExpr} = ${val}`,
+                  confidence: 0.96,
+                  margin: 0.5,
+                  box,
+                  source: 'cloud',
+                  alts: [{ kind: 'char', text: fullExpr, label: fullExpr, confidence: 0.85, box }],
+                };
+              }
+              return {
+                kind: 'char',
+                text: fullExpr,
+                label: fullExpr,
+                confidence: 0.92,
+                margin: 0.4,
+                box,
+                source: 'cloud',
+                alts: [],
+              };
+            }
+          }
+        }
+
+        // 2A2. Check for decimal point between digits (fixes 3.6 -> 3⁶ and 8.6 -> 8 - 6)
+        if (depth < 4 && (state.settings.mathMaster || state.settings.recogMaster) && batch.length >= 3) {
+          const decSplit = Recognizer.splitByDecimalDot(batch);
+          if (decSplit) {
+            const subDec = async (sub) => {
+              const r = await recognizeTextOrMathBatch(sub, true, depth + 1);
+              return r && r.text ? r.text.trim() : '';
+            };
+            const [leftTxt, rightTxt] = await Promise.all([
+              subDec(decSplit.left),
+              subDec(decSplit.right),
+            ]);
+            const cleanL = leftTxt.replace(/^[|lI!]$/, '1').replace(/^[oO]$/, '0');
+            const cleanR = rightTxt.replace(/^[|lI!]$/, '1').replace(/^[oO]$/, '0');
+            if (/\d$/.test(cleanL) && /^\d/.test(cleanR)) {
+              const fullExpr = `${cleanL}.${cleanR}`
+                .replace(/(\d|\))\s*[xX]\s*(\d|\()/g, '$1 × $2')
+                .replace(/\s*([+\-×÷=])\s*/g, ' $1 ')
+                .replace(/\s+/g, ' ')
+                .trim();
+              const hasMathOp = /[+\-×÷*/√%^]/.test(fullExpr);
+              const val = (hasMathOp && state.settings.mathMaster) ? SafeMath.evaluate(fullExpr) : null;
+              const box = Recognizer.strokesBbox(batch);
+              if (val !== null) {
+                return {
+                  kind: 'math',
+                  text: fullExpr,
+                  result: val,
+                  label: `${fullExpr} = ${val}`,
+                  confidence: 0.96,
+                  margin: 0.5,
+                  box,
+                  source: 'cloud',
+                  alts: [{ kind: 'char', text: fullExpr, label: fullExpr, confidence: 0.85, box }],
+                };
+              }
+              return {
+                kind: 'char',
+                text: fullExpr,
+                label: fullExpr,
+                confidence: 0.96,
+                margin: 0.5,
                 box,
                 source: 'cloud',
                 alts: [],
@@ -5384,18 +6115,81 @@
         }, delay);
       }
 
+      function resolveHandwritingTextMetrics(box, text, existingEls) {
+        const existingTexts = (existingEls || []).filter(e => e.type === 'text' && !e.hidden);
+        const boxTop = box.y;
+        const boxBot = box.y + Math.max(12, box.h);
+        const boxCy = box.y + Math.max(12, box.h) / 2;
+
+        // Check if any existing text sits on the same horizontal line (skip if this is the first text on the page)
+        let bestLineMatch = null;
+        let bestHorizDist = Infinity;
+        if (existingTexts.length > 0) {
+          for (const el of existingTexts) {
+            const eb = getElBounds(el);
+            const elTop = eb.y;
+            const elBot = eb.y + Math.max(12, eb.h);
+            const elCy = eb.y + Math.max(12, eb.h) / 2;
+            const overlapY = Math.min(boxBot, elBot) - Math.max(boxTop, elTop);
+            const minH = Math.max(12, Math.min(box.h || 20, eb.h));
+            const maxH = Math.max(24, Math.max(box.h || 20, eb.h));
+            const sameLine = (overlapY >= minH * 0.25) || (Math.abs(boxCy - elCy) <= maxH * 0.65);
+            if (!sameLine) continue;
+            const hDist = Math.max(0, Math.max(box.x - (eb.x + eb.w), eb.x - (box.x + (box.w || 0))));
+            if (hDist < bestHorizDist) {
+              bestHorizDist = hDist;
+              bestLineMatch = el;
+            }
+          }
+        }
+
+        // Use the first recognized handwriting text on the page as the canonical font size for all subsequent recognized text
+        const firstRecogText = existingTexts.find(e => isRecognizedHandwritingText(e) && !e.isMathResult)
+          || existingTexts.find(e => isRecognizedHandwritingText(e));
+
+        if (firstRecogText) {
+          const lockedFs = firstRecogText.fontSize || 24;
+          return {
+            fontSize: lockedFs,
+            y: bestLineMatch ? bestLineMatch.y : Math.round(boxCy - lockedFs * 0.54),
+            matchedLine: Boolean(bestLineMatch),
+          };
+        }
+
+        if (bestLineMatch) {
+          return {
+            fontSize: bestLineMatch.fontSize || 24,
+            y: bestLineMatch.y,
+            matchedLine: true,
+          };
+        }
+
+        // First handwriting on the page: preserve true drawn scale & proportions
+        const trimmed = (text || '').trim();
+        const isShortLowerOnly = trimmed.length > 0 && /^[acemnorsuvwxz.,\-+*=]+$/.test(trimmed);
+        const rawFs = isShortLowerOnly
+          ? Math.round((box.h || 24) / 0.72)
+          : Math.round((box.h || 24) * 0.94);
+        return {
+          fontSize: Math.max(14, Math.min(180, rawFs)),
+          y: box.y,
+          matchedLine: false,
+        };
+      }
+
       function attachInlineMathToStrokes(hw, strokes) {
         const val = hw.result !== undefined ? hw.result : SafeMath.evaluate(hw.text);
         if (val === null) return;
         pushHistory();
         const box = hw.box || Recognizer.strokesBbox(strokes);
+        const metrics = resolveHandwritingTextMetrics(box, hw.text || '', getElements());
         const resEl = {
           id: uid('math'),
           type: 'text',
           x: box.x + box.w + 10,
-          y: box.y + Math.max(0, (box.h - 28) * 0.25),
+          y: metrics.y,
           text: `= ${val}`,
-          fontSize: Math.max(24, Math.min(52, Math.round(box.h * 0.85))),
+          fontSize: metrics.fontSize,
           fontWeight: 300,
           fontFamily: "'Kalam', 'Caveat', 'Segoe Print', 'Bradley Hand', cursive",
           strokeColor: '#2563eb',
@@ -5416,18 +6210,86 @@
 
         const recogOn = state.settings.recogMaster;
 
-        // 1. Rough table (only when Intelligent Recognition is ON)
-        if (recogOn && state.settings.recogTable && batch.length >= 4) {
-          const tbl = Recognizer.recognizeTable(batch);
-          if (tbl) {
-            showRecogPopup(tbl, batch);
-            return;
+        // 1. Smart Table Recognition (outer rect + dividers, full grid, OR dividers drawn inside an existing rect/table)
+        if (recogOn && state.settings.recogTable) {
+          if (batch.length >= 2) {
+            const tbl = Recognizer.recognizeTable(batch);
+            if (tbl) {
+              applySuggestion(tbl, batch, true);
+              return;
+            }
+          }
+          // Check if divider lines were drawn inside an existing snapped rectangle -> upgrade rect to Smart Table
+          const batchBox = Recognizer.strokesBbox(batch);
+          const bcx = batchBox.x + batchBox.w / 2;
+          const bcy = batchBox.y + batchBox.h / 2;
+          const hostRect = getElements().find(el =>
+            el.type === 'shape' && (el.shape === 'rect' || el.shape === 'square') &&
+            el.w >= 80 && el.h >= 50 &&
+            bcx >= el.x - 20 && bcx <= el.x + el.w + 20 &&
+            bcy >= el.y - 20 && bcy <= el.y + el.h + 20
+          );
+          if (hostRect) {
+            const tblFromRect = Recognizer.recognizeTable(batch, hostRect);
+            if (tblFromRect) {
+              applySuggestion(tblFromRect, [hostRect, ...batch], true);
+              return;
+            }
+          }
+          // Check if a full-span divider line was drawn across an existing table -> add row or column
+          if (batch.length === 1) {
+            const pts0 = batch[0].points;
+            if (pts0 && pts0.length >= 2) {
+              const pLen0 = Recognizer.pathLength(pts0);
+              const pDist0 = Recognizer.dist(pts0[0], pts0[pts0.length - 1]);
+              if (pDist0 / (pLen0 || 1) >= 0.85) {
+                const dx0 = Math.abs(pts0[pts0.length - 1].x - pts0[0].x);
+                const dy0 = Math.abs(pts0[pts0.length - 1].y - pts0[0].y);
+                const hostTbl = getElements().find(el =>
+                  el.type === 'table' &&
+                  bcx >= el.x - 16 && bcx <= el.x + el.w + 16 &&
+                  bcy >= el.y - 16 && bcy <= el.y + el.h + 16
+                );
+                if (hostTbl) {
+                  const isFullHoriz = dx0 > dy0 * 2.5 && batchBox.w >= hostTbl.w * 0.68 && bcy > hostTbl.y + 12 && bcy < hostTbl.y + hostTbl.h - 12;
+                  const isFullVert = dy0 > dx0 * 2.5 && batchBox.h >= hostTbl.h * 0.68 && bcx > hostTbl.x + 12 && bcx < hostTbl.x + hostTbl.w - 12;
+                  if (isFullHoriz && hostTbl.rows < 8) {
+                    pushHistory();
+                    currentPage().elements = getElements().filter(e => e.id !== batch[0].id);
+                    hostTbl.rows += 1;
+                    hostTbl.cells.push(Array(hostTbl.cols).fill(''));
+                    showToast(`Added row (${hostTbl.rows}×${hostTbl.cols} table)`);
+                    updateUI(); persistState(); render();
+                    return;
+                  }
+                  if (isFullVert && hostTbl.cols < 8) {
+                    pushHistory();
+                    currentPage().elements = getElements().filter(e => e.id !== batch[0].id);
+                    hostTbl.cols += 1;
+                    hostTbl.cells.forEach(r => r.push(''));
+                    showToast(`Added column (${hostTbl.rows}×${hostTbl.cols} table)`);
+                    updateUI(); persistState(); render();
+                    return;
+                  }
+                }
+              }
+            }
           }
         }
 
+        // Helper: check if this batch is handwriting inside an existing table cell (avoid snapping '1'/'-'/'0' to shapes!)
+        const batchBoxForTbl = Recognizer.strokesBbox(batch);
+        const insideExistingTable = getElements().some(el => {
+          if (el.type !== 'table') return false;
+          const cx = batchBoxForTbl.x + batchBoxForTbl.w / 2;
+          const cy = batchBoxForTbl.y + batchBoxForTbl.h / 2;
+          return cx >= el.x && cx <= el.x + el.w && cy >= el.y && cy <= el.y + el.h;
+        });
+
         // 2. Multi-stroke Arrow & Multi-stroke Shapes (skip if batch contains a √ radical!)
         const hasRadBatch = batch.length >= 2 && (Recognizer.splitByRadical(batch) || batch.some(s => Recognizer.detectRadicalStroke(s.points)));
-        if (recogOn && state.settings.recogShape && batch.length >= 2 && batch.length <= 6 && !hasRadBatch) {
+        const hasFracBatch = batch.length >= 3 && Boolean(Recognizer.splitByFraction(batch));
+        if (recogOn && state.settings.recogShape && batch.length >= 2 && batch.length <= 6 && !hasRadBatch && !hasFracBatch && !insideExistingTable) {
           if (batch.length <= 3) {
             const arr = Recognizer.recognizeArrow(batch);
             if (arr) {
@@ -5447,7 +6309,7 @@
         }
 
         // 3. Single-stroke geometric shape (skip if it's a √ radical stroke)
-        if (recogOn && batch.length === 1 && state.settings.recogShape && !Recognizer.detectRadicalStroke(batch[0].points)) {
+        if (recogOn && batch.length === 1 && state.settings.recogShape && !insideExistingTable && !Recognizer.detectRadicalStroke(batch[0].points)) {
           const shp = Recognizer.recognizeShape(batch[0].points);
           if (shp) {
             const wantChar = state.settings.recogChar || state.settings.recogText;
@@ -5605,23 +6467,55 @@
             };
           }
         } else if (suggestion.kind === 'char' || suggestion.kind === 'math') {
-          created = {
-            id: uid('tx'), type: 'text',
-            x: suggestion.box.x, y: suggestion.box.y,
-            text: suggestion.text,
-            fontSize: Math.max(24, Math.min(56, Math.round(suggestion.box.h * 0.9))),
-            fontWeight: 300,
-            fontFamily: "'Kalam', 'Caveat', 'Segoe Print', 'Bradley Hand', cursive",
-            strokeColor: ref.strokeColor, opacity: 1,
-          };
+          // If handwritten inside an existing Smart Table, snap recognized text cleanly into the target cell!
+          const sb = suggestion.box || { x: 0, y: 0, w: 0, h: 0 };
+          const scx = sb.x + (sb.w || 0) / 2;
+          const scy = sb.y + (sb.h || 0) / 2;
+          const targetTable = [...getElements()].reverse().find(el =>
+            el.type === 'table' && !el.hidden &&
+            scx >= el.x && scx <= el.x + el.w &&
+            scy >= el.y && scy <= el.y + el.h
+          );
+          if (targetTable) {
+            const cw = targetTable.w / targetTable.cols;
+            const ch = targetTable.h / targetTable.rows;
+            const col = Math.max(0, Math.min(targetTable.cols - 1, Math.floor((scx - targetTable.x) / cw)));
+            const row = Math.max(0, Math.min(targetTable.rows - 1, Math.floor((scy - targetTable.y) / ch)));
+            let cellText = (suggestion.text || '').trim();
+            if (suggestion.kind === 'math' && state.settings.mathMaster) {
+              const val = suggestion.result !== undefined ? suggestion.result : SafeMath.evaluate(cellText);
+              if (val !== null) cellText = `${cellText} = ${val}`;
+            }
+            if (!targetTable.cells) {
+              targetTable.cells = Array.from({ length: targetTable.rows }, () => Array(targetTable.cols).fill(''));
+            }
+            const prevCell = (targetTable.cells[row][col] || '').trim();
+            targetTable.cells[row][col] = (!prevCell || /^Col \d+$/i.test(prevCell))
+              ? cellText
+              : `${prevCell} ${cellText}`;
+            state.selectedIds.clear();
+            showToast(`Added "${cellText}" to Row ${row + 1}, Col ${col + 1}`);
+          } else {
+            const metrics = resolveHandwritingTextMetrics(suggestion.box, suggestion.text, getElements());
+            created = {
+              id: uid('tx'), type: 'text',
+              x: suggestion.box.x, y: metrics.y,
+              text: suggestion.text,
+              fontSize: metrics.fontSize,
+              fontWeight: 300,
+              fontFamily: "'Kalam', 'Caveat', 'Segoe Print', 'Bradley Hand', cursive",
+              strokeColor: ref.strokeColor, opacity: 1,
+              isRecognizedText: true,
+            };
+          }
         } else if (suggestion.kind === 'table') {
-          const cells = Array.from({ length: suggestion.rows }, (_, r) =>
-            Array.from({ length: suggestion.cols }, (_, c) => (r === 0 ? `Col ${c + 1}` : ''))
+          const cells = Array.from({ length: suggestion.rows }, () =>
+            Array.from({ length: suggestion.cols }, () => '')
           );
           created = {
             id: uid('tb'), type: 'table',
             x: suggestion.box.x, y: suggestion.box.y,
-            w: Math.max(220, suggestion.box.w), h: Math.max(110, suggestion.box.h),
+            w: Math.max(180, suggestion.box.w), h: Math.max(90, suggestion.box.h),
             rows: suggestion.rows, cols: suggestion.cols, cells,
             strokeColor: state.strokeColor, opacity: 1,
           };
@@ -5629,7 +6523,7 @@
 
         if (created) {
           currentPage().elements.push(created);
-          state.selectedIds = new Set([created.id]);
+          state.selectedIds.clear();
           if (suggestion.kind === 'math' && state.settings.mathMaster) {
             evaluateAndAttachMath(created, true);
           }
@@ -5695,6 +6589,7 @@
 
       const activeTouches = new Map();
       let pinchState = null;
+      let lastTouchTap = { time: 0, x: 0, y: 0, id: null };
 
       canvas.addEventListener('pointerdown', (e) => {
         closeAllFlyouts();
@@ -5738,6 +6633,10 @@
           return;
         }
 
+        if (['pen', 'pencil', 'highlighter', 'eraser', 'laser', 'line', 'arrow', 'shape'].includes(state.tool)) {
+          shrinkToolOptionsBar();
+        }
+
         if (state.tool === 'laser') {
           state.laserPoints.push({ x: w.x, y: w.y, t: Date.now() });
           interaction = { mode: 'laser' };
@@ -5753,18 +6652,12 @@
         }
 
         if (state.tool === 'text') {
-          const el = {
-            id: uid('tx'), type: 'text',
-            x: snapVal(w.x), y: snapVal(w.y),
-            text: '', fontSize: state.fontSize, fontWeight: state.fontWeight,
-            fontFamily: state.fontFamily,
-            strokeColor: state.strokeColor, opacity: 1,
-          };
-          pushHistory();
-          currentPage().elements.push(el);
-          state.selectedIds = new Set([el.id]);
-          setTool('select');
-          openInlineEditor(el);
+          e.preventDefault();
+          shrinkToolOptionsBar();
+          const sx0 = snapVal(w.x), sy0 = snapVal(w.y);
+          draftElement = { type: 'text-draft', x: sx0, y: sy0, w: 0, h: 0 };
+          interaction = { mode: 'draw-text', startX: sx0, startY: sy0 };
+          render();
           return;
         }
 
@@ -5838,7 +6731,7 @@
             mode: hHit.handle === 'rot' ? 'rotate' : 'resize',
             handle: hHit.handle,
             el: hHit.el,
-            orig: { ...b, rotation: hHit.el.rotation || 0 },
+            orig: { ...b, rotation: hHit.el.rotation || 0, fontSize: hHit.el.fontSize || 20 },
             startX: w.x, startY: w.y,
           };
           return;
@@ -5851,6 +6744,27 @@
         }
 
         if (hit) {
+          if (e.pointerType === 'touch') {
+            const nowT = Date.now();
+            const isDblTap = lastTouchTap.id === hit.id && (nowT - lastTouchTap.time) < 340 && Math.hypot(e.clientX - lastTouchTap.x, e.clientY - lastTouchTap.y) < 32;
+            lastTouchTap = { time: nowT, x: e.clientX, y: e.clientY, id: hit.id };
+            if (isDblTap) {
+              lastTouchTap = { time: 0, x: 0, y: 0, id: null };
+              if (hit.type === 'text' || hit.type === 'sticky') {
+                state.selectedIds = new Set([hit.id]);
+                updateUI(); render();
+                openInlineEditor(hit);
+                return;
+              }
+              if (hit.type === 'table') {
+                const cw = hit.w / hit.cols, ch = hit.h / hit.rows;
+                const col = Math.max(0, Math.min(hit.cols - 1, Math.floor((w.x - hit.x) / cw)));
+                const row = Math.max(0, Math.min(hit.rows - 1, Math.floor((w.y - hit.y) / ch)));
+                openTableCellEditor(hit, row, col);
+                return;
+              }
+            }
+          }
           if (e.shiftKey) {
             if (state.selectedIds.has(hit.id)) state.selectedIds.delete(hit.id);
             else state.selectedIds.add(hit.id);
@@ -5942,6 +6856,16 @@
           render();
           return;
         }
+        if (interaction.mode === 'draw-text' && draftElement) {
+          const dx = w.x - interaction.startX;
+          const dy = w.y - interaction.startY;
+          draftElement.x = dx < 0 ? snapVal(w.x) : interaction.startX;
+          draftElement.y = dy < 0 ? snapVal(w.y) : interaction.startY;
+          draftElement.w = Math.abs(dx);
+          draftElement.h = Math.abs(dy);
+          render();
+          return;
+        }
         if (interaction.mode === 'draw-shape' && draftElement) {
           let dx = w.x - interaction.startX;
           let dy = w.y - interaction.startY;
@@ -5985,11 +6909,28 @@
           if (interaction.handle.includes('s')) nh = Math.max(20, o.h + dy);
           if (interaction.handle.includes('w')) { nw = Math.max(20, o.w - dx); nx = o.x + (o.w - nw); }
           if (interaction.handle.includes('n')) { nh = Math.max(20, o.h - dy); ny = o.y + (o.h - nh); }
-          if (e.shiftKey) {
-            const ratio = o.w / (o.h || 1);
-            nh = Math.max(20, nw / ratio);
+          if (el.type === 'text') {
+            const isSide = interaction.handle === 'e' || interaction.handle === 'w';
+            if (isSide) {
+              nw = Math.max(64, nw);
+              el.x = snapVal(nx);
+              el.w = snapVal(nw);
+              el.h = 0; // auto-fit height to wrapped lines
+            } else {
+              const scale = Math.max(0.25, nh / Math.max(16, o.h));
+              el.fontSize = Math.max(10, Math.min(140, Math.round((o.fontSize || 20) * scale)));
+              el.x = snapVal(nx);
+              el.y = snapVal(ny);
+              el.w = Math.max(64, snapVal(nw));
+              el.h = Math.max(24, snapVal(nh));
+            }
+          } else {
+            if (e.shiftKey) {
+              const ratio = o.w / (o.h || 1);
+              nh = Math.max(20, nw / ratio);
+            }
+            el.x = snapVal(nx); el.y = snapVal(ny); el.w = snapVal(nw); el.h = snapVal(nh);
           }
-          el.x = snapVal(nx); el.y = snapVal(ny); el.w = snapVal(nw); el.h = snapVal(nh);
           render();
           return;
         }
@@ -6034,7 +6975,7 @@
         }
         const mode = interaction.mode;
         interaction = null;
-        canvas.style.cursor = state.tool === 'hand' || state.isSpaceDown ? 'grab' : (state.tool === 'select' ? 'default' : 'crosshair');
+        updateCanvasCursor();
 
         if (mode === 'draw-stroke' && draftElement) {
           const committed = draftElement;
@@ -6047,6 +6988,26 @@
           }
           persistState();
           render();
+        } else if (mode === 'draw-text' && draftElement) {
+          const d = draftElement;
+          draftElement = null;
+          try { canvas.releasePointerCapture(e.pointerId); } catch {}
+          const dragged = d.w > 24 || d.h > 20;
+          const boxW = dragged ? Math.max(96, Math.round(d.w)) : 220;
+          const boxH = dragged ? Math.max(38, Math.round(d.h)) : Math.max(40, Math.round((state.fontSize || 20) * 1.65));
+          const el = {
+            id: uid('tx'), type: 'text',
+            x: d.x, y: d.y, w: boxW, h: boxH,
+            text: '', fontSize: state.fontSize, fontWeight: state.fontWeight,
+            fontFamily: state.fontFamily,
+            strokeColor: state.strokeColor, opacity: 1,
+          };
+          pushHistory();
+          currentPage().elements.push(el);
+          state.selectedIds = new Set([el.id]);
+          setTool('select');
+          render();
+          setTimeout(() => openInlineEditor(el), 10);
         } else if ((mode === 'draw-line' || mode === 'draw-shape') && draftElement) {
           const committed = draftElement;
           draftElement = null;
@@ -6140,25 +7101,38 @@
        * ========================================================= */
       const editor = document.getElementById('inline-editor');
       let editingTarget = null;
+      let editorOpenedAt = 0;
+
+      function autoResizeEditor() {
+        editor.style.height = 'auto';
+        editor.style.height = `${Math.max(36, editor.scrollHeight + 4)}px`;
+      }
 
       function openInlineEditor(el) {
         editingTarget = { kind: 'el', el };
+        editorOpenedAt = Date.now();
         const cam = getCamera();
         const sp = worldToScreen(el.x, el.y);
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const textCol = el.type === 'sticky'
+          ? '#1f2937'
+          : ((el.strokeColor === '#14161a' && isDark) ? '#f1f3f5' : (el.strokeColor || 'var(--text-primary)'));
         editor.value = el.text || '';
+        editor.placeholder = el.type === 'sticky' ? 'Write a note…' : 'Type text…';
         editor.style.display = 'block';
-        editor.style.left = `${sp.x}px`;
-        editor.style.top = `${sp.y}px`;
+        editor.style.left = `${Math.max(8, Math.min(window.innerWidth - 150, sp.x))}px`;
+        editor.style.top = `${Math.max(52, Math.min(window.innerHeight - 100, sp.y))}px`;
         const fs = (el.fontSize || 20) * cam.zoom;
-        editor.style.fontSize = `${Math.max(11, fs)}px`;
+        editor.style.fontSize = `${Math.max(13, fs)}px`;
         editor.style.fontFamily = el.fontFamily || 'var(--font-sans)';
         editor.style.fontWeight = String(el.fontWeight || 400);
-        editor.style.minWidth = `${Math.max(120, (el.w || 140) * cam.zoom)}px`;
-        editor.style.minHeight = `${Math.max(36, (el.h || 42) * cam.zoom)}px`;
-        editor.style.color = el.type === 'sticky' ? '#1f2937' : (el.strokeColor || 'var(--text-primary)');
+        editor.style.width = `${Math.max(160, (el.w || 180) * cam.zoom)}px`;
+        editor.style.minHeight = `${Math.max(38, (el.h || 42) * cam.zoom)}px`;
+        editor.style.color = textCol;
         editor.style.background = el.type === 'sticky' ? el.fillColor : 'var(--bg-canvas)';
+        autoResizeEditor();
         editor.focus();
-        editor.select();
+        if (editor.value) editor.select();
       }
 
       function openTableCellEditor(el, row, col) {
@@ -6186,6 +7160,16 @@
           const el = editingTarget.el;
           el.text = val;
           if (el.type === 'text') {
+            const cam = getCamera();
+            if (!isRecognizedHandwritingText(el)) {
+              const edW = editor.offsetWidth / (cam.zoom || 1);
+              const edH = editor.offsetHeight / (cam.zoom || 1);
+              if (edW > 48) el.w = Math.round(edW);
+              if (edH > 24) el.h = Math.round(edH);
+            } else {
+              delete el.w;
+              delete el.h;
+            }
             if (!val.trim()) {
               currentPage().elements = getElements().filter(x => x.id !== el.id);
             } else {
@@ -6205,9 +7189,17 @@
         render();
       }
 
-      editor.addEventListener('blur', commitInlineEditor);
+      editor.addEventListener('input', autoResizeEditor);
+      editor.addEventListener('blur', () => {
+        if (Date.now() - editorOpenedAt < 220) {
+          setTimeout(() => { if (editingTarget) editor.focus(); }, 15);
+          return;
+        }
+        commitInlineEditor();
+      });
       editor.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
+        if (e.key === 'Escape' || ((e.ctrlKey || e.metaKey) && e.key === 'Enter')) {
+          e.preventDefault();
           commitInlineEditor();
         } else if (e.key === 'Enter' && !e.shiftKey && editingTarget && editingTarget.kind === 'cell') {
           e.preventDefault();
@@ -6380,7 +7372,121 @@
       /* =========================================================
        * 11. TOOLS, UI CONTROLS & INSPECTOR SYNC
        * ========================================================= */
-      const MORE_TOOL_SET = new Set(['hand', 'pencil', 'laser', 'line', 'arrow']);
+      const MORE_TOOL_SET = new Set(['hand', 'pencil', 'line', 'arrow']);
+
+      function renderPinnedDockTools() {
+        const dock = document.querySelector('.left-toolbar');
+        const moreBtn = document.getElementById('btn-more-tools');
+        if (!dock || !moreBtn) return;
+        dock.querySelectorAll('.pinned-dock-tool').forEach(el => el.remove());
+
+        const pinned = Array.isArray(state.settings.pinnedDockTools) ? state.settings.pinnedDockTools : [];
+        const pinnedSet = new Set(pinned);
+
+        document.querySelectorAll('#more-tools-flyout .more-tool-item[data-pin-tool]').forEach(item => {
+          const key = item.dataset.pinTool;
+          item.classList.toggle('pinned-hidden', pinnedSet.has(key));
+        });
+
+        pinned.forEach(key => {
+          const srcItem = document.querySelector(`#more-tools-flyout .more-tool-item[data-pin-tool="${key}"]`);
+          if (!srcItem) return;
+          const btn = document.createElement('button');
+          btn.className = 'tool-btn mobile-more-only pinned-dock-tool';
+          btn.dataset.pinTool = key;
+          if (key !== 'image') btn.dataset.tool = key;
+          const label = srcItem.dataset.pinLabel || key;
+          btn.dataset.tip = `${label} · Drag out to unpin`;
+          btn.setAttribute('aria-label', label);
+          btn.draggable = true;
+          const svg = srcItem.querySelector('svg');
+          if (svg) btn.appendChild(svg.cloneNode(true));
+          if (state.tool === key) btn.classList.add('active');
+
+          btn.addEventListener('click', () => {
+            if (key === 'image') {
+              document.getElementById('image-file-input').click();
+            } else {
+              setTool(key);
+              closeAllFlyouts();
+            }
+          });
+          btn.addEventListener('contextmenu', (ev) => {
+            ev.preventDefault();
+            unpinDockTool(key);
+          });
+          btn.addEventListener('dragstart', (ev) => {
+            ev.dataTransfer.setData('text/plain', `unpin:${key}`);
+            ev.dataTransfer.effectAllowed = 'move';
+            btn.classList.add('is-dragging');
+          });
+          btn.addEventListener('dragend', (ev) => {
+            btn.classList.remove('is-dragging');
+            const rect = dock.getBoundingClientRect();
+            const outsideDock = ev.clientX < rect.left - 12 || ev.clientX > rect.right + 12 || ev.clientY < rect.top - 12 || ev.clientY > rect.bottom + 12;
+            if (outsideDock) unpinDockTool(key);
+          });
+          dock.insertBefore(btn, moreBtn);
+        });
+      }
+
+      function pinDockTool(key) {
+        if (!Array.isArray(state.settings.pinnedDockTools)) state.settings.pinnedDockTools = [];
+        if (state.settings.pinnedDockTools.includes(key)) return;
+        state.settings.pinnedDockTools.push(key);
+        renderPinnedDockTools();
+        persistState();
+        const srcItem = document.querySelector(`#more-tools-flyout .more-tool-item[data-pin-tool="${key}"]`);
+        const label = (srcItem && srcItem.dataset.pinLabel) || key;
+        closeAllFlyouts();
+        showToast(`Pinned ${label.replace(/\s*\([^)]*\)/, '')} to dock (drag off to remove)`);
+      }
+
+      function unpinDockTool(key) {
+        if (!Array.isArray(state.settings.pinnedDockTools)) return;
+        const idx = state.settings.pinnedDockTools.indexOf(key);
+        if (idx === -1) return;
+        state.settings.pinnedDockTools.splice(idx, 1);
+        renderPinnedDockTools();
+        persistState();
+        const srcItem = document.querySelector(`#more-tools-flyout .more-tool-item[data-pin-tool="${key}"]`);
+        const label = (srcItem && srcItem.dataset.pinLabel) || key;
+        showToast(`Moved ${label.replace(/\s*\([^)]*\)/, '')} back to More`);
+      }
+
+      // Wire drag-and-drop from More Tools flyout onto the main dock
+      (function initDockDragPinning() {
+        const dock = document.querySelector('.left-toolbar');
+        if (!dock) return;
+        document.querySelectorAll('#more-tools-flyout .more-tool-item[data-pin-tool]').forEach(item => {
+          item.addEventListener('dragstart', (ev) => {
+            ev.dataTransfer.setData('text/plain', `pin:${item.dataset.pinTool}`);
+            ev.dataTransfer.effectAllowed = 'copyMove';
+            item.classList.add('is-dragging');
+          });
+          item.addEventListener('dragend', () => {
+            item.classList.remove('is-dragging');
+            dock.classList.remove('dock-drop-active');
+          });
+        });
+
+        dock.addEventListener('dragover', (ev) => {
+          ev.preventDefault();
+          ev.dataTransfer.dropEffect = 'move';
+          dock.classList.add('dock-drop-active');
+        });
+        dock.addEventListener('dragleave', (ev) => {
+          if (!dock.contains(ev.relatedTarget)) dock.classList.remove('dock-drop-active');
+        });
+        dock.addEventListener('drop', (ev) => {
+          ev.preventDefault();
+          dock.classList.remove('dock-drop-active');
+          const payload = ev.dataTransfer.getData('text/plain') || '';
+          if (payload.startsWith('pin:')) {
+            pinDockTool(payload.slice(4));
+          }
+        });
+      })();
 
       function syncInspector() {
         const wSlider = document.getElementById('prop-stroke-width');
@@ -6503,8 +7609,20 @@
           const laserCols = ['#ef4444', '#2563eb', '#10b981', '#a855f7'];
           html = `<div class="opt-group"><span class="opt-label">Laser Beam</span>${mkColorDots(laserCols, state.laserColor, 'laser-color')}</div>`;
         } else if (t === 'select' && selEls.length > 0) {
+          const textSel = selEls.filter(e => e.type === 'text');
+          const curFs = textSel.length ? (textSel[0].fontSize || 24) : 24;
+          const textSizeHtml = textSel.length ? `
+            <div class="opt-sep"></div>
+            <div class="opt-group">
+              <span class="opt-label">Size</span>
+              <button class="opt-pill-btn" id="opt-sel-fs-dec" title="Decrease font size">−</button>
+              <input type="range" class="opt-slider" id="opt-sel-fs-slider" min="12" max="140" step="1" value="${curFs}" />
+              <button class="opt-pill-btn" id="opt-sel-fs-inc" title="Increase font size">+</button>
+              <span class="opt-val" id="opt-sel-fs-val">${curFs}px</span>
+            </div>` : '';
           html = `
             <div class="opt-group">${mkColorDots(inkColors, selEls[0].strokeColor || state.strokeColor, 'sel-color')}</div>
+            ${textSizeHtml}
             <div class="opt-sep"></div>
             <div class="opt-group">
               <button class="opt-pill-btn" id="opt-sel-dup">Duplicate</button>
@@ -6513,11 +7631,27 @@
         }
 
         if (!html) {
-          bar.classList.remove('open');
+          bar.classList.remove('open', 'shrunk');
           bar.innerHTML = '';
           return;
         }
-        bar.innerHTML = html;
+        let miniColor = state.strokeColor;
+        let miniText = `${state.strokeWidth}px`;
+        if (t === 'highlighter') { miniColor = state.highlighterColor; miniText = `${state.highlighterWidth}px`; }
+        else if (t === 'eraser') { miniColor = '#fb7185'; miniText = `Eraser ${state.eraserSize}px`; }
+        else if (t === 'laser') { miniColor = state.laserColor; miniText = 'Laser'; }
+        else if (t === 'text') { miniColor = state.strokeColor; miniText = `Text ${state.fontSize}px`; }
+        else if (t === 'sticky') { miniColor = state.stickyColor; miniText = 'Sticky'; }
+        else if (t === 'shape') { miniColor = state.strokeColor; miniText = `${state.strokeWidth}px`; }
+        else if (t === 'select') { miniColor = '#2563eb'; miniText = `${selEls.length} selected`; }
+
+        const miniHtml = `<div class="opt-mini-pill" title="Hover or click to expand options">
+          <span class="opt-mini-dot" style="background:${miniColor};"></span>
+          <span>${miniText}</span>
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+        </div>`;
+
+        bar.innerHTML = `${miniHtml}<div class="opt-full-content">${html}</div>`;
         bar.classList.add('open');
 
         // Bind contextual option controls
@@ -6624,18 +7758,181 @@
           render();
           renderToolOptionsBar();
         }));
+        const applySelectedFontSize = (newFs) => {
+          const clamped = Math.max(12, Math.min(140, Math.round(newFs)));
+          const selTextEls = getElements().filter(el => state.selectedIds.has(el.id) && el.type === 'text');
+          if (!selTextEls.length) return;
+          selTextEls.forEach(el => {
+            el.fontSize = clamped;
+            if (isRecognizedHandwritingText(el)) { delete el.w; delete el.h; }
+            const linked = getElements().find(m => m.linkedMathId === el.id);
+            if (linked) {
+              linked.fontSize = clamped;
+              const eb = getElBounds(el);
+              linked.x = eb.x + eb.w + 8;
+              linked.y = eb.y;
+            }
+          });
+          const sl = bar.querySelector('#opt-sel-fs-slider');
+          const vl = bar.querySelector('#opt-sel-fs-val');
+          if (sl) sl.value = String(clamped);
+          if (vl) vl.textContent = `${clamped}px`;
+          persistState();
+          render();
+        };
+        bar.querySelector('#opt-sel-fs-slider')?.addEventListener('input', (e) => applySelectedFontSize(parseFloat(e.target.value)));
+        bar.querySelector('#opt-sel-fs-dec')?.addEventListener('click', () => {
+          pushHistory();
+          const cur = parseFloat(bar.querySelector('#opt-sel-fs-slider')?.value || '24');
+          applySelectedFontSize(cur - 2);
+        });
+        bar.querySelector('#opt-sel-fs-inc')?.addEventListener('click', () => {
+          pushHistory();
+          const cur = parseFloat(bar.querySelector('#opt-sel-fs-slider')?.value || '24');
+          applySelectedFontSize(cur + 2);
+        });
         bar.querySelector('#opt-sel-dup')?.addEventListener('click', () => duplicateSelected());
         bar.querySelector('#opt-sel-del')?.addEventListener('click', () => deleteSelected());
       }
 
+      const _optBarEl = document.getElementById('tool-options-bar');
+      if (_optBarEl) {
+        _optBarEl.addEventListener('mouseenter', () => {
+          if (_optBarEl.classList.contains('shrunk')) _optBarEl.classList.remove('shrunk');
+        });
+        _optBarEl.addEventListener('click', (e) => {
+          if (_optBarEl.classList.contains('shrunk')) {
+            e.stopPropagation();
+            _optBarEl.classList.remove('shrunk');
+          }
+        });
+      }
+
+      function shrinkToolOptionsBar() {
+        const b = document.getElementById('tool-options-bar');
+        if (b && b.classList.contains('open')) b.classList.add('shrunk');
+      }
+
+      function svgCursorUrl(svgBody, hx, hy, fallback = 'crosshair') {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 26 26">${svgBody}</svg>`;
+        return `url("data:image/svg+xml,${encodeURIComponent(svg)}") ${hx} ${hy}, ${fallback}`;
+      }
+
+      function getToolCursor(tool) {
+        if (tool === 'hand' || state.isSpaceDown) return 'grab';
+        if (tool === 'select') return 'default';
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const halo = isDark ? '#0f1117' : '#ffffff';
+        const ink = isDark ? '#f8fafc' : '#111827';
+        switch (tool) {
+          case 'pen':
+            return svgCursorUrl(
+              `<path d="M18.5 3.5l4 4-9.8 9.8-6.2 2.2 2.2-6.2 9.8-9.8z" fill="#e2e8f0" stroke="${halo}" stroke-width="2.6" stroke-linejoin="round"/>` +
+              `<path d="M18.5 3.5l4 4-3.2 3.2-4-4 3.2-3.2z" fill="#2563eb"/>` +
+              `<path d="M18.5 3.5l4 4-9.8 9.8-6.2 2.2 2.2-6.2 9.8-9.8z" fill="none" stroke="#334155" stroke-width="1.3" stroke-linejoin="round"/>` +
+              `<path d="M6.5 19.5l3.2-3.2" stroke="#1e293b" stroke-width="1.2" stroke-linecap="round"/>` +
+              `<circle cx="3.2" cy="22.8" r="1.4" fill="#2563eb" stroke="${halo}" stroke-width="0.9"/>`,
+              3, 23, 'crosshair'
+            );
+          case 'pencil':
+            return svgCursorUrl(
+              `<path d="M18 3.5l4.5 4.5-11 11-5.8 1.5 1.5-5.8 10.8-11.2z" fill="#fbbf24" stroke="${halo}" stroke-width="2.4" stroke-linejoin="round"/>` +
+              `<path d="M18 3.5l4.5 4.5-2.6 2.6-4.5-4.5 2.6-2.6z" fill="#f472b6"/>` +
+              `<path d="M7.2 14.7l4.3 4.3-5.8 1.5 1.5-5.8z" fill="#fde68a"/>` +
+              `<path d="M5.7 20.5l2.2-.6-1.6-1.6-.6 2.2z" fill="#1e293b"/>` +
+              `<path d="M18 3.5l4.5 4.5-11 11-5.8 1.5 1.5-5.8 10.8-11.2z" fill="none" stroke="#78350f" stroke-width="1.2" stroke-linejoin="round"/>`,
+              4, 22, 'crosshair'
+            );
+          case 'highlighter':
+            return svgCursorUrl(
+              `<path d="M17.5 3l5.5 5.5-9.5 9.5-5.5-5.5L17.5 3z" fill="#e2e8f0" stroke="${halo}" stroke-width="2.4" stroke-linejoin="round"/>` +
+              `<path d="M8 12.5l5.5 5.5-4.8 3.5-3.2-3.2 2.5-5.8z" fill="#facc15" stroke="#a16207" stroke-width="1.2" stroke-linejoin="round"/>` +
+              `<path d="M17.5 3l5.5 5.5-9.5 9.5-5.5-5.5L17.5 3z" fill="none" stroke="#475569" stroke-width="1.2" stroke-linejoin="round"/>` +
+              `<line x1="3.5" y1="22.5" x2="13.5" y2="22.5" stroke="#facc15" stroke-width="2.6" stroke-linecap="round"/>`,
+              4, 22, 'crosshair'
+            );
+          case 'eraser':
+            return svgCursorUrl(
+              `<path d="M14.5 5l6.5 6.5-8.5 8.5H6.5L3 16.5 14.5 5z" fill="#ffffff" stroke="${halo}" stroke-width="2.5" stroke-linejoin="round"/>` +
+              `<path d="M14.5 5l6.5 6.5-5.2 5.2-6.5-6.5L14.5 5z" fill="#f43f5e"/>` +
+              `<path d="M14.5 5l6.5 6.5-8.5 8.5H6.5L3 16.5 14.5 5z" fill="none" stroke="#334155" stroke-width="1.25" stroke-linejoin="round"/>`,
+              6, 20, 'crosshair'
+            );
+          case 'laser':
+            return svgCursorUrl(
+              `<circle cx="13" cy="13" r="7" fill="rgba(239,68,68,0.25)"/>` +
+              `<circle cx="13" cy="13" r="4" fill="#ef4444" stroke="#ffffff" stroke-width="1.4"/>`,
+              13, 13, 'crosshair'
+            );
+          case 'text':
+            return svgCursorUrl(
+              `<path d="M7 5h6M10 5v16M7 21h6" fill="none" stroke="${halo}" stroke-width="3.2" stroke-linecap="round"/>` +
+              `<path d="M7 5h6M10 5v16M7 21h6" fill="none" stroke="${ink}" stroke-width="1.6" stroke-linecap="round"/>` +
+              `<path d="M16 12h7M19.5 12v8" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round"/>`,
+              10, 13, 'text'
+            );
+          case 'sticky':
+            return svgCursorUrl(
+              `<path d="M5 1v8M1 5h8" stroke="${halo}" stroke-width="2.8" stroke-linecap="round"/>` +
+              `<path d="M5 1v8M1 5h8" stroke="${ink}" stroke-width="1.4" stroke-linecap="round"/>` +
+              `<path d="M11 10h12v9l-4 4h-8V10z" fill="#fde047" stroke="#ca8a04" stroke-width="1.3" stroke-linejoin="round"/>` +
+              `<path d="M19 19h4l-4 4v-4z" fill="#eab308"/>`,
+              5, 5, 'crosshair'
+            );
+          case 'shape':
+            return svgCursorUrl(
+              `<path d="M6 1v10M1 6h10" stroke="${halo}" stroke-width="2.8" stroke-linecap="round"/>` +
+              `<path d="M6 1v10M1 6h10" stroke="${ink}" stroke-width="1.4" stroke-linecap="round"/>` +
+              `<circle cx="15.5" cy="15.5" r="4.2" fill="none" stroke="${halo}" stroke-width="2.6"/>` +
+              `<circle cx="15.5" cy="15.5" r="4.2" fill="none" stroke="${ink}" stroke-width="1.5"/>` +
+              `<rect x="15.5" y="15.5" width="7.5" height="7.5" rx="1.6" fill="${halo}" stroke="${ink}" stroke-width="1.5"/>`,
+              6, 6, 'crosshair'
+            );
+          case 'line':
+            return svgCursorUrl(
+              `<path d="M6 1v10M1 6h10" stroke="${halo}" stroke-width="2.8" stroke-linecap="round"/>` +
+              `<path d="M6 1v10M1 6h10" stroke="${ink}" stroke-width="1.4" stroke-linecap="round"/>` +
+              `<line x1="12" y1="22" x2="22" y2="12" stroke="${halo}" stroke-width="3.2" stroke-linecap="round"/>` +
+              `<line x1="12" y1="22" x2="22" y2="12" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round"/>`,
+              6, 6, 'crosshair'
+            );
+          case 'arrow':
+            return svgCursorUrl(
+              `<path d="M6 1v10M1 6h10" stroke="${halo}" stroke-width="2.8" stroke-linecap="round"/>` +
+              `<path d="M6 1v10M1 6h10" stroke="${ink}" stroke-width="1.4" stroke-linecap="round"/>` +
+              `<path d="M12 22L22 12M16 12h6v6" fill="none" stroke="${halo}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>` +
+              `<path d="M12 22L22 12M16 12h6v6" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`,
+              6, 6, 'crosshair'
+            );
+          case 'table':
+            return svgCursorUrl(
+              `<path d="M6 1v10M1 6h10" stroke="${halo}" stroke-width="2.8" stroke-linecap="round"/>` +
+              `<path d="M6 1v10M1 6h10" stroke="${ink}" stroke-width="1.4" stroke-linecap="round"/>` +
+              `<rect x="11" y="11" width="12" height="11" rx="1.8" fill="${halo}" stroke="#10b981" stroke-width="1.5"/>` +
+              `<line x1="11" y1="15.5" x2="23" y2="15.5" stroke="#10b981" stroke-width="1.3"/>` +
+              `<line x1="17" y1="11" x2="17" y2="22" stroke="#10b981" stroke-width="1.3"/>`,
+              6, 6, 'crosshair'
+            );
+          default:
+            return 'crosshair';
+        }
+      }
+
+      function updateCanvasCursor() {
+        canvas.style.cursor = getToolCursor(state.tool);
+      }
+
       function setTool(tool) {
         state.tool = tool;
+        const b = document.getElementById('tool-options-bar');
+        if (b) b.classList.remove('shrunk');
         document.querySelectorAll('.tool-btn[data-tool]').forEach(btn => {
           btn.classList.toggle('active', btn.dataset.tool === tool);
         });
         const moreBtn = document.getElementById('btn-more-tools');
-        if (moreBtn) moreBtn.classList.toggle('active', MORE_TOOL_SET.has(tool));
-        canvas.style.cursor = tool === 'hand' ? 'grab' : (tool === 'select' ? 'default' : 'crosshair');
+        const pinnedArr = Array.isArray(state.settings.pinnedDockTools) ? state.settings.pinnedDockTools : [];
+        if (moreBtn) moreBtn.classList.toggle('active', MORE_TOOL_SET.has(tool) && !pinnedArr.includes(tool));
+        updateCanvasCursor();
         renderToolOptionsBar();
       }
 
@@ -6683,8 +7980,9 @@
             const baseTop = (optBar && optBar.classList.contains('open'))
               ? Math.min(r.top, optBar.getBoundingClientRect().top)
               : r.top;
-            const left = Math.max(12, Math.min(window.innerWidth - fw - 12, r.left + r.width / 2 - fw / 2));
-            const top = Math.max(60, baseTop - fh - 12);
+            const minTop = window.innerWidth <= 900 ? 88 : 60;
+            const left = Math.max(8, Math.min(window.innerWidth - fw - 8, r.left + r.width / 2 - fw / 2));
+            const top = Math.max(minTop, Math.min(window.innerHeight - fh - 12, baseTop - fh - 10));
             f.style.left = `${left}px`;
             f.style.top = `${top}px`;
           } else {
@@ -6927,7 +8225,7 @@
 
       function updateUI() {
         renderToolOptionsBar();
-        document.getElementById('board-name').value = currentPage().name;
+        const bnEl = document.getElementById('board-name'); if (bnEl) bnEl.value = currentPage().name;
         document.getElementById('pill-recog').classList.toggle('on', state.settings.recogMaster);
         document.getElementById('pill-math').classList.toggle('on', state.settings.mathMaster);
         const mR = document.getElementById('mbl-pill-recog');
@@ -7015,8 +8313,15 @@
 
       document.getElementById('btn-undo').addEventListener('click', undo);
       document.getElementById('btn-redo').addEventListener('click', redo);
+      const mblRedoEl = document.getElementById('mbl-btn-redo');
+      if (mblRedoEl) mblRedoEl.addEventListener('click', redo);
+      const mblMathPadEl = document.getElementById('mbl-btn-math-pad');
+      if (mblMathPadEl) mblMathPadEl.addEventListener('click', () => {
+        document.getElementById('btn-math-pad').click();
+      });
 
-      document.getElementById('board-name').addEventListener('change', (e) => {
+      const bnInputEl = document.getElementById('board-name');
+      if (bnInputEl) bnInputEl.addEventListener('change', (e) => {
         currentPage().name = e.target.value.trim() || 'Untitled Board';
         renderPagesList();
         persistState();
@@ -7184,22 +8489,100 @@
       /* =========================================================
        * 13. THEME, SETTINGS & MODALS
        * ========================================================= */
-      function applyTheme() {
-        let t = state.settings.theme;
-        if (t === 'system') t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      function parseTimeToMinutes(hhmm, fallbackMin) {
+        if (typeof hhmm !== 'string') return fallbackMin;
+        const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm.trim());
+        if (!m) return fallbackMin;
+        const h = parseInt(m[1], 10), min = parseInt(m[2], 10);
+        if (h < 0 || h > 23 || min < 0 || min > 59) return fallbackMin;
+        return h * 60 + min;
+      }
+
+      function resolveDynamicTimeTheme(nowDate = new Date()) {
+        const lightMin = parseTimeToMinutes(state.settings.themeLightStart || '06:00', 360);
+        const darkMin = parseTimeToMinutes(state.settings.themeDarkStart || '18:00', 1080);
+        const curMin = nowDate.getHours() * 60 + nowDate.getMinutes();
+        if (lightMin === darkMin) return 'light';
+        if (lightMin < darkMin) {
+          return (curMin >= lightMin && curMin < darkMin) ? 'light' : 'dark';
+        }
+        return (curMin >= darkMin && curMin < lightMin) ? 'dark' : 'light';
+      }
+
+      function formatLocalScheduleTime(hhmm) {
+        const mins = parseTimeToMinutes(hhmm, 0);
+        const d = new Date();
+        d.setHours(Math.floor(mins / 60), mins % 60, 0, 0);
+        try {
+          return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+        } catch {
+          return hhmm;
+        }
+      }
+
+      function applyTheme(fromAutoTick = false) {
+        const prev = document.documentElement.getAttribute('data-theme');
+        const mode = state.settings.theme || 'auto';
+        let t = mode;
+        if (mode === 'auto') t = resolveDynamicTimeTheme();
+        else if (mode === 'system') t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         document.documentElement.setAttribute('data-theme', t);
+        const btn = document.getElementById('btn-theme');
         const icon = document.getElementById('theme-icon');
-        icon.innerHTML = t === 'dark'
-          ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>'
-          : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+        if (mode === 'auto') {
+          icon.innerHTML = t === 'dark'
+            ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/><circle cx="17.5" cy="6.5" r="2.2" fill="currentColor" stroke="none"/>'
+            : '<circle cx="12" cy="12" r="4.5"/><line x1="12" y1="1.5" x2="12" y2="3.5"/><line x1="12" y1="20.5" x2="12" y2="22.5"/><line x1="4.5" y1="4.5" x2="6" y2="6"/><line x1="18" y1="18" x2="19.5" y2="19.5"/><line x1="1.5" y1="12" x2="3.5" y2="12"/><line x1="20.5" y1="12" x2="22.5" y2="12"/><circle cx="19" cy="5" r="2.2" fill="currentColor" stroke="none"/>';
+          if (btn) btn.title = `Theme: Auto (${t === 'dark' ? 'Dark' : 'Light'} • ${formatLocalScheduleTime(state.settings.themeLightStart || '06:00')}–${formatLocalScheduleTime(state.settings.themeDarkStart || '18:00')})`;
+        } else {
+          icon.innerHTML = t === 'dark'
+            ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>'
+            : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+          if (btn) btn.title = `Theme: ${mode === 'system' ? 'System' : (t === 'dark' ? 'Dark' : 'Light')} (click to switch)`;
+        }
+        if (fromAutoTick && prev && prev !== t) {
+          showToast(`Auto theme switched to ${t === 'dark' ? 'Dark' : 'Light'} mode`);
+        }
+        if (typeof updateCanvasCursor === 'function') updateCanvasCursor();
         render();
       }
 
       document.getElementById('btn-theme').addEventListener('click', () => {
+        const mode = state.settings.theme || 'auto';
         const cur = document.documentElement.getAttribute('data-theme');
-        state.settings.theme = cur === 'dark' ? 'light' : 'dark';
+        if (mode === 'auto') {
+          state.settings.theme = cur === 'dark' ? 'light' : 'dark';
+        } else if (mode === 'light') {
+          state.settings.theme = 'dark';
+        } else if (mode === 'dark') {
+          state.settings.theme = 'auto';
+        } else {
+          state.settings.theme = cur === 'dark' ? 'light' : 'dark';
+        }
         syncSettingsUI(); applyTheme(); persistState();
+        const label = state.settings.theme === 'auto'
+          ? `Theme: Auto (${formatLocalScheduleTime(state.settings.themeLightStart || '06:00')}–${formatLocalScheduleTime(state.settings.themeDarkStart || '18:00')})`
+          : `Theme: ${state.settings.theme === 'dark' ? 'Dark' : 'Light'}`;
+        showToast(label);
       });
+
+      // Dynamic automatic theme scheduler (checks every 30s & on tab focus / OS theme change)
+      setInterval(() => {
+        if (state.settings.theme === 'auto') applyTheme(true);
+      }, 30000);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && (state.settings.theme === 'auto' || state.settings.theme === 'system')) {
+          applyTheme(true);
+        }
+      });
+      try {
+        const mqDark = window.matchMedia('(prefers-color-scheme: dark)');
+        if (mqDark && mqDark.addEventListener) {
+          mqDark.addEventListener('change', () => {
+            if (state.settings.theme === 'system') applyTheme(true);
+          });
+        }
+      } catch {}
 
       function syncSettingsUI() {
         document.getElementById('set-recog-master').checked = state.settings.recogMaster;
@@ -7211,7 +8594,13 @@
         document.getElementById('set-tremor-assist').checked = state.settings.tremorAssist;
         document.getElementById('set-math-master').checked = state.settings.mathMaster;
         document.getElementById('set-math-auto').checked = state.settings.mathAuto;
-        document.getElementById('set-theme').value = state.settings.theme;
+        document.getElementById('set-theme').value = state.settings.theme || 'auto';
+        const lsInput = document.getElementById('set-theme-light-start');
+        const dsInput = document.getElementById('set-theme-dark-start');
+        const schedRow = document.getElementById('theme-schedule-row');
+        if (lsInput) lsInput.value = state.settings.themeLightStart || '06:00';
+        if (dsInput) dsInput.value = state.settings.themeDarkStart || '18:00';
+        if (schedRow) schedRow.style.display = (state.settings.theme === 'auto') ? 'flex' : 'none';
         document.getElementById('set-grid-style').value = state.settings.gridStyle;
         document.getElementById('set-snap-grid').checked = state.settings.snapToGrid;
         document.getElementById('set-autosave').checked = state.settings.autosave;
@@ -7237,7 +8626,19 @@
         });
       });
       document.getElementById('set-theme').addEventListener('change', (e) => {
-        state.settings.theme = e.target.value; applyTheme(); persistState();
+        state.settings.theme = e.target.value; syncSettingsUI(); applyTheme(); persistState();
+      });
+      document.getElementById('set-theme-light-start').addEventListener('change', (e) => {
+        if (e.target.value) {
+          state.settings.themeLightStart = e.target.value;
+          applyTheme(); persistState();
+        }
+      });
+      document.getElementById('set-theme-dark-start').addEventListener('change', (e) => {
+        if (e.target.value) {
+          state.settings.themeDarkStart = e.target.value;
+          applyTheme(); persistState();
+        }
       });
       document.getElementById('set-grid-style').addEventListener('change', (e) => {
         state.settings.gridStyle = e.target.value; render(); persistState();
@@ -7490,7 +8891,7 @@
       window.addEventListener('keyup', (e) => {
         if (e.code === 'Space') {
           state.isSpaceDown = false;
-          canvas.style.cursor = state.tool === 'hand' ? 'grab' : (state.tool === 'select' ? 'default' : 'crosshair');
+          updateCanvasCursor();
         }
       });
 
@@ -7570,6 +8971,7 @@
       window.addEventListener('resize', resizeCanvas);
       const loaded = loadPersistedState();
       applyTheme();
+      renderPinnedDockTools();
       syncSettingsUI();
       resizeCanvas();
       updateUI();
