@@ -5954,18 +5954,33 @@
       /* =========================================================
        * 10. IMAGE UPLOAD & DRAG-AND-DROP
        * ========================================================= */
-      function insertImageDataUrl(dataUrl) {
+      function insertImageDataUrl(dataUrl, offsetIdx = 0, toastLabel = 'Image inserted') {
         const img = new Image();
         img.onload = () => {
-          const maxW = 420;
-          const scale = img.naturalWidth > maxW ? maxW / img.naturalWidth : 1;
-          const w = Math.round(img.naturalWidth * scale);
-          const h = Math.round(img.naturalHeight * scale);
+          // Optimize oversized screenshots (>1600px) so rendering and persistence stay fast
+          let finalSrc = dataUrl;
+          const maxRaw = 1600;
+          if (img.naturalWidth > maxRaw || img.naturalHeight > maxRaw) {
+            try {
+              const r = Math.min(maxRaw / img.naturalWidth, maxRaw / img.naturalHeight);
+              const c = document.createElement('canvas');
+              c.width = Math.max(1, Math.round(img.naturalWidth * r));
+              c.height = Math.max(1, Math.round(img.naturalHeight * r));
+              c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+              finalSrc = c.toDataURL('image/png');
+            } catch {}
+          }
           const cam = getCamera();
+          const viewMaxW = Math.min(560, Math.max(280, (window.innerWidth * 0.62) / (cam.zoom || 1)));
+          const viewMaxH = Math.min(440, Math.max(220, (window.innerHeight * 0.62) / (cam.zoom || 1)));
+          const scale = Math.min(1, viewMaxW / Math.max(1, img.naturalWidth), viewMaxH / Math.max(1, img.naturalHeight));
+          const w = Math.max(32, Math.round(img.naturalWidth * scale));
+          const h = Math.max(32, Math.round(img.naturalHeight * scale));
+          const shift = offsetIdx * 24;
           const el = {
             id: uid('img'), type: 'image',
-            x: cam.x - w / 2, y: cam.y - h / 2, w, h,
-            src: dataUrl, strokeColor: 'transparent', opacity: 1,
+            x: cam.x - w / 2 + shift, y: cam.y - h / 2 + shift, w, h,
+            src: finalSrc, strokeColor: 'transparent', opacity: 1,
           };
           pushHistory();
           currentPage().elements.push(el);
@@ -5974,9 +5989,35 @@
           updateUI();
           persistState();
           render();
-          showToast('Image inserted');
+          showToast(toastLabel);
         };
         img.src = dataUrl;
+      }
+
+      function insertImageBlob(blob, offsetIdx = 0, toastLabel = 'Image pasted') {
+        if (!blob) return;
+        const reader = new FileReader();
+        reader.onload = () => insertImageDataUrl(reader.result, offsetIdx, toastLabel);
+        reader.readAsDataURL(blob);
+      }
+
+      function pasteInternalClipboard() {
+        if (!state.clipboard.length) return false;
+        pushHistory();
+        const pasted = state.clipboard.map(el => {
+          const c = JSON.parse(JSON.stringify(el));
+          c.id = uid(c.type.slice(0, 2));
+          if (c.x !== undefined) { c.x += 28; c.y += 28; }
+          if (c.x1 !== undefined) { c.x1 += 28; c.y1 += 28; c.x2 += 28; c.y2 += 28; }
+          if (Array.isArray(c.points)) c.points = c.points.map(p => ({ x: p.x + 28, y: p.y + 28 }));
+          return c;
+        });
+        currentPage().elements.push(...pasted);
+        state.selectedIds = new Set(pasted.map(p => p.id));
+        updateUI();
+        persistState();
+        render();
+        return true;
       }
 
       document.getElementById('btn-image-upload').addEventListener('click', () => {
@@ -5985,22 +6026,90 @@
       });
 
       document.getElementById('image-file-input').addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => insertImageDataUrl(reader.result);
-        reader.readAsDataURL(file);
+        const files = Array.from(e.target.files || []).filter(f => f.type.startsWith('image/'));
+        files.forEach((file, idx) => insertImageBlob(file, idx, 'Image inserted'));
         e.target.value = '';
       });
 
       container.addEventListener('dragover', (e) => e.preventDefault());
       container.addEventListener('drop', (e) => {
         e.preventDefault();
-        const file = e.dataTransfer.files[0];
-        if (file && file.type.startsWith('image/')) {
-          const reader = new FileReader();
-          reader.onload = () => insertImageDataUrl(reader.result);
-          reader.readAsDataURL(file);
+        const files = Array.from(e.dataTransfer.files || []).filter(f => f.type.startsWith('image/'));
+        files.forEach((file, idx) => insertImageBlob(file, idx, 'Image dropped'));
+      });
+
+      window.addEventListener('paste', (e) => {
+        const active = document.activeElement;
+        const tag = (active && active.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || tag === 'select' || (active && active.isContentEditable)) return;
+
+        const cd = e.clipboardData || window.clipboardData;
+        if (!cd) {
+          if (pasteInternalClipboard()) e.preventDefault();
+          return;
+        }
+
+        // 1. Check OS clipboard for screenshots or copied photos (items + files)
+        const imageBlobs = [];
+        if (cd.items && cd.items.length) {
+          for (const item of cd.items) {
+            if (item.kind === 'file' && item.type && item.type.startsWith('image/')) {
+              const f = item.getAsFile();
+              if (f) imageBlobs.push(f);
+            }
+          }
+        }
+        if (imageBlobs.length === 0 && cd.files && cd.files.length) {
+          for (const f of cd.files) {
+            if (f.type && f.type.startsWith('image/')) imageBlobs.push(f);
+          }
+        }
+        if (imageBlobs.length > 0) {
+          e.preventDefault();
+          imageBlobs.forEach((blob, idx) => insertImageBlob(blob, idx, 'Image pasted'));
+          return;
+        }
+
+        // 2. Check HTML clipboard for embedded data:image URLs (e.g. copied from web/docs)
+        const html = cd.getData ? cd.getData('text/html') : '';
+        if (html) {
+          const m = html.match(/<img[^>]+src=["'](data:image\/[^"']+)["']/i);
+          if (m && m[1]) {
+            e.preventDefault();
+            insertImageDataUrl(m[1], 0, 'Image pasted');
+            return;
+          }
+        }
+
+        // 3. Fall back to internal canvas elements clipboard
+        if (pasteInternalClipboard()) {
+          e.preventDefault();
+          return;
+        }
+
+        // 4. Plain text fallback -> create a Text element on the canvas
+        const plain = (cd.getData ? cd.getData('text/plain') : '').trim();
+        if (plain) {
+          e.preventDefault();
+          const cam = getCamera();
+          const el = {
+            id: uid('tx'), type: 'text',
+            x: cam.x - 100, y: cam.y - 20,
+            text: plain,
+            fontSize: state.fontSize || 20,
+            fontWeight: state.fontWeight || 500,
+            fontFamily: state.fontFamily || "'Inter', system-ui, sans-serif",
+            strokeColor: state.strokeColor || '#0f172a',
+            opacity: 1,
+          };
+          pushHistory();
+          currentPage().elements.push(el);
+          state.selectedIds = new Set([el.id]);
+          setTool('select');
+          updateUI();
+          persistState();
+          render();
+          showToast('Text pasted');
         }
       });
 
@@ -7022,17 +7131,24 @@
           hideContextMenu();
           if (act === 'dup') duplicateSelected();
           else if (act === 'copy') state.clipboard = JSON.parse(JSON.stringify(getElements().filter(e => state.selectedIds.has(e.id))));
-          else if (act === 'paste' && state.clipboard.length) {
-            pushHistory();
-            const pasted = state.clipboard.map(el => {
-              const c = JSON.parse(JSON.stringify(el));
-              c.id = uid(c.type.slice(0, 2));
-              if (c.x !== undefined) { c.x += 28; c.y += 28; }
-              return c;
-            });
-            currentPage().elements.push(...pasted);
-            state.selectedIds = new Set(pasted.map(p => p.id));
-            updateUI(); persistState(); render();
+          else if (act === 'paste') {
+            (async () => {
+              try {
+                if (navigator.clipboard && navigator.clipboard.read) {
+                  const items = await navigator.clipboard.read();
+                  let pastedImg = 0;
+                  for (const item of items) {
+                    const imgType = item.types.find(t => t.startsWith('image/'));
+                    if (imgType) {
+                      const blob = await item.getType(imgType);
+                      insertImageBlob(blob, pastedImg++, 'Image pasted');
+                    }
+                  }
+                  if (pastedImg > 0) return;
+                }
+              } catch {}
+              pasteInternalClipboard();
+            })();
           }
           else if (act === 'front') bringForward();
           else if (act === 'back') sendBackward();
@@ -7069,17 +7185,8 @@
           state.clipboard = JSON.parse(JSON.stringify(getElements().filter(el => state.selectedIds.has(el.id))));
           return;
         }
-        if (mod && e.key.toLowerCase() === 'v' && state.clipboard.length) {
-          pushHistory();
-          const pasted = state.clipboard.map(el => {
-            const c = JSON.parse(JSON.stringify(el));
-            c.id = uid(c.type.slice(0, 2));
-            if (c.x !== undefined) { c.x += 28; c.y += 28; }
-            return c;
-          });
-          currentPage().elements.push(...pasted);
-          state.selectedIds = new Set(pasted.map(p => p.id));
-          updateUI(); persistState(); render();
+        if (mod && e.key.toLowerCase() === 'v') {
+          // Do not preventDefault here so the browser fires the 'paste' event with OS screenshot/photo data
           return;
         }
         if (e.key === 'Backspace' || e.key === 'Delete') { e.preventDefault(); deleteSelected(); return; }
@@ -7088,6 +7195,7 @@
         }
         if (e.key === ']') { bringForward(); return; }
         if (e.key === '[') { sendBackward(); return; }
+        if (mod || e.altKey) return;
 
         const map = { v: 'select', h: 'hand', p: 'pen', b: 'pencil', m: 'highlighter', e: 'eraser', l: 'laser', i: 'line', a: 'arrow', r: 'shape', t: 'text', n: 'sticky' };
         if (map[e.key.toLowerCase()]) setTool(map[e.key.toLowerCase()]);
