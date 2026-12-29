@@ -2859,7 +2859,7 @@
             .replace(/[−–—]/g, '-')
             .replace(/²/g, '^2')
             .replace(/³/g, '^3')
-            .replace(/√\s*\(([^)]+)\)/g, 'sqrt($1)')
+            .replace(/√\s*\(/g, 'sqrt(')
             .replace(/√\s*(\d+(?:\.\d+)?)/g, 'sqrt($1)')
             .replace(/(\d+(?:\.\d+)?)\s*%\s*of\s*/gi, '($1/100)*')
             .replace(/(\d+(?:\.\d+)?)\s*%/g, '($1/100)')
@@ -4471,8 +4471,23 @@
           // Prefer wider horizontal bars first (handles nested fractions cleanly)
           candidates.sort((a, b) => b.b.w - a.b.w);
 
+          // Pre-detect any single-stroke radicals so an outer tall √ enclosing a fraction (e.g. √(5/8)) is split by √ first
+          const outerRads = [];
+          for (let i = 0; i < strokes.length; i++) {
+            const r = detectRadicalStroke(strokes[i].points);
+            if (r) outerRads.push({ idx: i, r });
+          }
+
           for (const cand of candidates) {
             const { idx, b, leftPt, rightPt } = cand;
+            const enclosedByOuterRad = outerRads.some(({ idx: ri, r }) =>
+              ri !== idx &&
+              r.barY < b.y - 6 &&
+              r.bottomY > b.maxY + 6 &&
+              r.barLeft <= b.x + b.w * 0.45 &&
+              r.barRight >= b.x + b.w * 0.55
+            );
+            if (enclosedByOuterRad) continue;
             const spanX = Math.max(1, rightPt.x - leftPt.x);
             const barYAt = (x) => {
               const t = Math.max(0, Math.min(1, (x - leftPt.x) / spanX));
@@ -5544,16 +5559,38 @@
           if (el.tool === 'highlighter') c.globalAlpha = el.opacity ?? 0.36;
           else if (el.tool === 'pencil') c.globalAlpha = (el.opacity ?? 1) * 0.72;
           setDashStyle(el.strokeDash, el.strokeWidth || 2.5);
-          c.beginPath();
-          c.moveTo(el.points[0].x, el.points[0].y);
-          for (let i = 1; i < el.points.length - 1; i++) {
-            const midX = (el.points[i].x + el.points[i + 1].x) / 2;
-            const midY = (el.points[i].y + el.points[i + 1].y) / 2;
-            c.quadraticCurveTo(el.points[i].x, el.points[i].y, midX, midY);
+          const usePressure = el.hasPressure && el.tool !== 'highlighter' && (!el.strokeDash || el.strokeDash === 'solid');
+          if (usePressure) {
+            const baseW = el.strokeWidth || 2.5;
+            let prevX = el.points[0].x, prevY = el.points[0].y;
+            let smoothP = el.points[0].p ?? 0.5;
+            for (let i = 1; i < el.points.length; i++) {
+              const cur = el.points[i];
+              const next = el.points[i + 1];
+              const endX = next ? (cur.x + next.x) / 2 : cur.x;
+              const endY = next ? (cur.y + next.y) / 2 : cur.y;
+              const rawP = cur.p ?? 0.5;
+              smoothP = smoothP * 0.55 + rawP * 0.45;
+              c.lineWidth = Math.max(0.75, baseW * (0.35 + 1.15 * smoothP));
+              c.beginPath();
+              c.moveTo(prevX, prevY);
+              c.quadraticCurveTo(cur.x, cur.y, endX, endY);
+              c.stroke();
+              prevX = endX;
+              prevY = endY;
+            }
+          } else {
+            c.beginPath();
+            c.moveTo(el.points[0].x, el.points[0].y);
+            for (let i = 1; i < el.points.length - 1; i++) {
+              const midX = (el.points[i].x + el.points[i + 1].x) / 2;
+              const midY = (el.points[i].y + el.points[i + 1].y) / 2;
+              c.quadraticCurveTo(el.points[i].x, el.points[i].y, midX, midY);
+            }
+            const last = el.points[el.points.length - 1];
+            c.lineTo(last.x, last.y);
+            c.stroke();
           }
-          const last = el.points[el.points.length - 1];
-          c.lineTo(last.x, last.y);
-          c.stroke();
           c.restore();
           return;
         }
@@ -5945,8 +5982,8 @@
           }
         }
 
-        // Manual Eraser live circular brush preview
-        if (state.tool === 'eraser' && state.eraserMode === 'manual' && state.eraserCursorPos) {
+        // Manual Eraser live circular brush preview (also during stylus tail/barrel erase)
+        if (((state.tool === 'eraser') || (interaction && interaction.stylusAutoErase)) && state.eraserMode === 'manual' && state.eraserCursorPos) {
           const er = Math.max(4, (state.eraserSize || 18) / 2);
           ctx.save();
           ctx.beginPath();
@@ -6052,78 +6089,8 @@
           return { kind: 'char', text: '√', label: '√', confidence: 0.96, margin: 0.5, box, source: 'cloud', alts: [] };
         }
 
-        // 2. Check for square-root overbar with content (√64, √(5+4), √64 + 3², or 2-stroke standalone √)
-        if ((state.settings.mathMaster || state.settings.recogMaster) && batch.length >= 2) {
-          const radSplit = Recognizer.splitByRadical(batch);
-          if (radSplit) {
-            if (radSplit.standalone) {
-              const box = Recognizer.strokesBbox(batch);
-              return { kind: 'char', text: '√', label: '√', confidence: 0.95, margin: 0.5, box, source: 'cloud', alts: [] };
-            }
-            const subRecog = async (sub) => {
-              if (!sub || sub.length === 0) return '';
-              let r = state.settings.cloudAI ? await Recognizer.recognizeCloudInk(sub, { allowMath: false }) : null;
-              if (!r) r = Recognizer.recognizeHandwriting(sub, { allowMath: true, tremorAssist: state.settings.tremorAssist });
-              return r ? r.text.trim() : '';
-            };
-            const [beforeTxt, insideTxt, afterTxt] = await Promise.all([
-              subRecog(radSplit.before),
-              subRecog(radSplit.inside),
-              subRecog(radSplit.after),
-            ]);
-            if (insideTxt) {
-              let mergedInside = insideTxt;
-              let mergedAfter = afterTxt;
-              if (/[+\-×÷*/]\s*$/.test(mergedInside) && mergedAfter) {
-                const mTerm = /^\s*(\([^)]*\)|\d+(?:\.\d+)?|[a-zA-Z])(.*)$/.exec(mergedAfter);
-                if (mTerm) {
-                  mergedInside = `${mergedInside} ${mTerm[1]}`.trim();
-                  mergedAfter = mTerm[2].trim();
-                }
-              }
-              const cleanInside = mergedInside
-                .replace(/(\d|\))\s*[xX]\s*(\d|\()/g, '$1 × $2')
-                .replace(/[oO]/g, '0')
-                .replace(/[lI]/g, '1');
-              const hasInnerOp = /[+\-×÷*/]/.test(cleanInside);
-              const rootPart = hasInnerOp ? `√(${cleanInside})` : `√${cleanInside}`;
-              const fullExpr = [beforeTxt, rootPart, mergedAfter]
-                .filter(Boolean)
-                .join(' ')
-                .replace(/(\d|\))\s*[xX]\s*(\d|\()/g, '$1 × $2')
-                .replace(/\s*([+\-×÷=*/])\s*/g, ' $1 ')
-                .replace(/\s+/g, ' ')
-                .trim();
-              const val = state.settings.mathMaster ? SafeMath.evaluate(fullExpr) : null;
-              const box = Recognizer.strokesBbox(batch);
-              if (val !== null) {
-                return {
-                  kind: 'math',
-                  text: fullExpr,
-                  result: val,
-                  label: `${fullExpr} = ${val}`,
-                  confidence: 0.96,
-                  margin: 0.5,
-                  box,
-                  source: 'cloud',
-                  alts: [{ kind: 'char', text: fullExpr, label: fullExpr, confidence: 0.85, box }],
-                };
-              }
-              return {
-                kind: 'char',
-                text: fullExpr,
-                label: fullExpr,
-                confidence: 0.92,
-                margin: 0.4,
-                box,
-                source: 'cloud',
-                alts: [],
-              };
-            }
-          }
-        }
-
-        // 2A. Check for stacked vertical fractions (fixes 1/2, 1/2 + 1, 1/2 + 1/4, (3+5)/2)
+        // 2. Check for stacked vertical fractions FIRST (fixes √5/8, 8/√5, √5/√8, 1/2, (3+5)/2)
+        //    (Outer tall radicals enclosing a fraction like √(5/8) are skipped by splitByFraction so step 2A peels √ first!)
         if (depth < 4 && (state.settings.mathMaster || state.settings.recogMaster) && batch.length >= 3) {
           const fracSplit = Recognizer.splitByFraction(batch);
           if (fracSplit) {
@@ -6155,6 +6122,76 @@
               const wrapIfCompound = (s) => (/[+\-×÷*/\s]/.test(s) && !(s.startsWith('(') && s.endsWith(')'))) ? `(${s})` : s;
               const fracPart = `${wrapIfCompound(cNum)}/${wrapIfCompound(cDen)}`;
               const fullExpr = [beforeTxt, fracPart, afterTxt]
+                .filter(Boolean)
+                .join(' ')
+                .replace(/(\d|\))\s*[xX]\s*(\d|\()/g, '$1 × $2')
+                .replace(/\s*([+\-×÷=])\s*/g, ' $1 ')
+                .replace(/\s+/g, ' ')
+                .trim();
+              const val = state.settings.mathMaster ? SafeMath.evaluate(fullExpr) : null;
+              const box = Recognizer.strokesBbox(batch);
+              if (val !== null) {
+                return {
+                  kind: 'math',
+                  text: fullExpr,
+                  result: val,
+                  label: `${fullExpr} = ${val}`,
+                  confidence: 0.96,
+                  margin: 0.5,
+                  box,
+                  source: 'cloud',
+                  alts: [{ kind: 'char', text: fullExpr, label: fullExpr, confidence: 0.85, box }],
+                };
+              }
+              return {
+                kind: 'char',
+                text: fullExpr,
+                label: fullExpr,
+                confidence: 0.92,
+                margin: 0.4,
+                box,
+                source: 'cloud',
+                alts: [],
+              };
+            }
+          }
+        }
+
+        // 2A. Check for square-root overbar with content (√64, √(5+4), √(5/8), √64 + 3², √3.6, or 2-stroke standalone √)
+        if (depth < 4 && (state.settings.mathMaster || state.settings.recogMaster) && batch.length >= 2) {
+          const radSplit = Recognizer.splitByRadical(batch);
+          if (radSplit) {
+            if (radSplit.standalone) {
+              const box = Recognizer.strokesBbox(batch);
+              return { kind: 'char', text: '√', label: '√', confidence: 0.95, margin: 0.5, box, source: 'cloud', alts: [] };
+            }
+            const subRecog = async (sub) => {
+              if (!sub || sub.length === 0) return '';
+              const r = await recognizeTextOrMathBatch(sub, true, depth + 1);
+              return r && r.text ? r.text.trim() : '';
+            };
+            const [beforeTxt, insideTxt, afterTxt] = await Promise.all([
+              subRecog(radSplit.before),
+              subRecog(radSplit.inside),
+              subRecog(radSplit.after),
+            ]);
+            if (insideTxt) {
+              let mergedInside = insideTxt;
+              let mergedAfter = afterTxt;
+              if (/[+\-×÷*/]\s*$/.test(mergedInside) && mergedAfter) {
+                const mTerm = /^\s*(\([^)]*\)|\d+(?:\.\d+)?|[a-zA-Z])(.*)$/.exec(mergedAfter);
+                if (mTerm) {
+                  mergedInside = `${mergedInside} ${mTerm[1]}`.trim();
+                  mergedAfter = mTerm[2].trim();
+                }
+              }
+              const cleanInside = mergedInside
+                .replace(/(\d|\))\s*[xX]\s*(\d|\()/g, '$1 × $2')
+                .replace(/[oO]/g, '0')
+                .replace(/[lI]/g, '1');
+              const hasInnerOp = /[+\-×÷*/]/.test(cleanInside);
+              const rootPart = (hasInnerOp && !(cleanInside.startsWith('(') && cleanInside.endsWith(')'))) ? `√(${cleanInside})` : `√${cleanInside}`;
+              const fullExpr = [beforeTxt, rootPart, mergedAfter]
                 .filter(Boolean)
                 .join(' ')
                 .replace(/(\d|\))\s*[xX]\s*(\d|\()/g, '$1 × $2')
@@ -6872,11 +6909,34 @@
       const activeTouches = new Map();
       let pinchState = null;
       let lastTouchTap = { time: 0, x: 0, y: 0, id: null };
+      let activePenId = null;
+      let lastPenTime = 0;
+      let suppressNextContextMenu = false;
+
+      function getStylusPressure(e) {
+        if (e.pointerType !== 'pen') return 0.5;
+        return (typeof e.pressure === 'number' && e.pressure > 0) ? Math.max(0.08, Math.min(1, e.pressure)) : 0.5;
+      }
 
       canvas.addEventListener('pointerdown', (e) => {
         closeAllFlyouts();
         hideContextMenu();
-        if (e.button === 2) return; // right-click handled separately
+
+        const isPen = e.pointerType === 'pen';
+        const isStylusEraser = isPen && (e.button === 5 || (e.buttons & 32) !== 0 || e.button === 2 || (e.buttons & 2) !== 0);
+        if (isPen) {
+          activePenId = e.pointerId;
+          lastPenTime = Date.now();
+          if (isStylusEraser) suppressNextContextMenu = true;
+        }
+
+        // Palm rejection: ignore touch input while stylus is active or within 600ms of pen use
+        if (e.pointerType === 'touch') {
+          if (activePenId !== null) return;
+          if (Date.now() - lastPenTime < 600 && activeTouches.size === 0) return;
+        }
+
+        if (e.button === 2 && !isStylusEraser) return; // mouse right-click handled separately
 
         const rect = canvas.getBoundingClientRect();
         const sx = e.clientX - rect.left;
@@ -6926,10 +6986,10 @@
           return;
         }
 
-        if (state.tool === 'eraser') {
+        if (state.tool === 'eraser' || isStylusEraser) {
           pushHistory();
           state.eraserCursorPos = { x: w.x, y: w.y };
-          interaction = { mode: 'erase', lastX: w.x, lastY: w.y };
+          interaction = { mode: 'erase', lastX: w.x, lastY: w.y, stylusAutoErase: isStylusEraser };
           eraseAt(w.x, w.y, w.x, w.y);
           if (state.eraserMode === 'manual') render();
           return;
@@ -6969,7 +7029,8 @@
             id: uid('sk'),
             type: 'stroke',
             tool: state.tool,
-            points: [{ x: w.x, y: w.y, t: Date.now() }],
+            hasPressure: isPen && state.tool !== 'highlighter',
+            points: [{ x: w.x, y: w.y, t: Date.now(), p: getStylusPressure(e) }],
             strokeColor: state.tool === 'highlighter' ? state.highlighterColor : state.strokeColor,
             strokeWidth: state.tool === 'highlighter' ? state.highlighterWidth : (state.tool === 'pencil' ? Math.max(1.2, state.strokeWidth * 0.75) : state.strokeWidth),
             strokeDash: state.tool === 'highlighter' ? 'solid' : state.strokeDash,
@@ -7085,6 +7146,11 @@
       });
 
       canvas.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'pen') {
+          lastPenTime = Date.now();
+        } else if (e.pointerType === 'touch' && activePenId !== null) {
+          return; // palm rejection while stylus is down
+        }
         const rect = canvas.getBoundingClientRect();
         const sx = e.clientX - rect.left;
         const sy = e.clientY - rect.top;
@@ -7136,15 +7202,29 @@
           return;
         }
         if (interaction.mode === 'erase') {
-          state.eraserCursorPos = { x: w.x, y: w.y };
-          eraseAt(w.x, w.y, interaction.lastX ?? w.x, interaction.lastY ?? w.y);
-          interaction.lastX = w.x;
-          interaction.lastY = w.y;
+          const evs = (typeof e.getCoalescedEvents === 'function' && e.getCoalescedEvents().length > 0) ? e.getCoalescedEvents() : [e];
+          let lx = interaction.lastX ?? w.x, ly = interaction.lastY ?? w.y;
+          for (const ce of evs) {
+            const cw = screenToWorld(ce.clientX - rect.left, ce.clientY - rect.top);
+            eraseAt(cw.x, cw.y, lx, ly);
+            lx = cw.x; ly = cw.y;
+          }
+          state.eraserCursorPos = { x: lx, y: ly };
+          interaction.lastX = lx;
+          interaction.lastY = ly;
           if (state.eraserMode === 'manual') render();
           return;
         }
         if (interaction.mode === 'draw-stroke' && draftElement) {
-          draftElement.points.push({ x: w.x, y: w.y, t: Date.now() });
+          const evs = (typeof e.getCoalescedEvents === 'function' && e.getCoalescedEvents().length > 0) ? e.getCoalescedEvents() : [e];
+          const minStep = 0.7 / getCamera().zoom;
+          const now = Date.now();
+          for (const ce of evs) {
+            const cw = screenToWorld(ce.clientX - rect.left, ce.clientY - rect.top);
+            const prev = draftElement.points[draftElement.points.length - 1];
+            if (prev && Math.hypot(cw.x - prev.x, cw.y - prev.y) < minStep) continue;
+            draftElement.points.push({ x: cw.x, y: cw.y, t: now, p: getStylusPressure(ce) });
+          }
           render();
           return;
         }
@@ -7186,7 +7266,7 @@
             const el = getElements().find(x => x.id === o.id);
             if (!el) continue;
             if (el.type === 'stroke') {
-              el.points = o.points.map(p => ({ x: p.x + dx, y: p.y + dy }));
+              el.points = o.points.map(pt => ({ ...pt, x: pt.x + dx, y: pt.y + dy }));
             } else if (el.type === 'angle') {
               el.vx = o.vx + dx; el.vy = o.vy + dy;
             } else if (el.type === 'line' || el.type === 'arrow') {
@@ -7267,8 +7347,16 @@
       });
 
       canvas.addEventListener('pointerup', (e) => {
+        if (e.pointerType === 'pen') {
+          if (e.pointerId === activePenId) activePenId = null;
+          lastPenTime = Date.now();
+        }
         clearTouchPointer(e);
         if (!interaction) return;
+        if (interaction.stylusAutoErase) {
+          state.eraserCursorPos = null;
+          render();
+        }
         if (interaction.mode === 'pinch') {
           if (activeTouches.size === 0) interaction = null;
           return;
@@ -7354,7 +7442,7 @@
               const n = Math.ceil(d / step);
               for (let k = 1; k <= n; k++) {
                 const t = k / n;
-                out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+                out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, p: (a.p ?? 0.5) + ((b.p ?? 0.5) - (a.p ?? 0.5)) * t });
               }
             } else {
               out.push(b);
@@ -7470,6 +7558,7 @@
                 id: ri === 0 && el.type === 'stroke' ? el.id : uid('st'),
                 type: 'stroke',
                 tool: el.tool || 'pen',
+                hasPressure: Boolean(el.hasPressure),
                 points: runs[ri],
                 strokeColor: el.strokeColor,
                 strokeWidth: el.strokeWidth || 2.5,
@@ -9266,6 +9355,10 @@
 
       canvas.addEventListener('contextmenu', (e) => {
         e.preventDefault();
+        if (suppressNextContextMenu) {
+          suppressNextContextMenu = false;
+          return;
+        }
         const rect = canvas.getBoundingClientRect();
         const w = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
         const els = getElements();
