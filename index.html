@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Mindrew — Intelligent Infinite Whiteboard</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%2314161a%22%2F%3E%3Cg%20transform%3D%22translate%286.5%206.5%29%20scale%280.79%29%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%2019l7-7%203%203-7%207-3-3z%22%2F%3E%3Cpath%20d%3D%22M18%2013l-1.5-7.5L2%202l3.5%2014.5L13%2018l5-5z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%2314161a%22%2F%3E%3Cg%20transform%3D%22translate%286.5%206.5%29%20scale%280.79%29%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%2019l7-7%203%203-7%207-3-3z%22%2F%3E%3Cpath%20d%3D%22M18%2013l-1.5-7.5L2%202l3.5%2014.5L13%2018l5-5z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/kalam@5.0.8/300.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/kalam@5.0.8/400.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/caveat@5.0.8/400.css" />
@@ -4333,9 +4335,15 @@
             if (pts[i].y - barBaseY > limit) return null;
           }
 
-          // Require either a left check-tick drop OR a genuinely wide overbar
+          // Require either a left check-tick drop OR a genuinely steep stem + flat wide overbar
+          // (prevents smooth convex angle arcs with zero left tick from ever triggering √)
           const startDrop = pBot.y - pStart.y;
-          if (startDrop < b.h * 0.06 && barW < b.h * 0.36) return null;
+          if (startDrop < b.h * 0.08) {
+            const stemDx = Math.abs(pShoulder.x - pBot.x);
+            const stemSlope = rise / Math.max(1, stemDx);
+            const barSlope = Math.abs(pEnd.y - pShoulder.y) / Math.max(1, barW);
+            if (barW < b.h * 0.50 || stemSlope < 1.15 || barSlope > 0.38) return null;
+          }
 
           return {
             barLeft: pShoulder.x,
@@ -4900,8 +4908,205 @@
           }
         }
 
+
+        /* ---- 2F. Geometric Angle Arc Detector ---- */
+        function detectAngleArc(pts, existingElements) {
+          if (!pts || pts.length < 5 || !existingElements || existingElements.length < 1) return null;
+          const p0 = pts[0];
+          const p1 = pts[pts.length - 1];
+          const pLen = pathLength(pts);
+          const endDist = dist(p0, p1);
+          if (pLen < 12 || endDist < 8) return null;
+          // Reject closed loops (circles) and nearly straight lines
+          if (endDist < pLen * 0.25) return null;
+          if (endDist / pLen > 0.975) return null;
+
+          // Collect line segments from existing lines, arrows, polygon shapes, and straight freehand strokes
+          const segs = [];
+          for (const el of existingElements) {
+            if (!el || el.hidden) continue;
+            if (el.type === 'angle') {
+          const sweep = (el.endAngle || 0) - (el.startAngle || 0);
+          let minX = el.vx, maxX = el.vx, minY = el.vy, maxY = el.vy;
+          for (let i = 0; i <= 12; i++) {
+            const a = (el.startAngle || 0) + (sweep * i) / 12;
+            const px = el.vx + Math.cos(a) * (el.radius || 32);
+            const py = el.vy + Math.sin(a) * (el.radius || 32);
+            if (px < minX) minX = px;
+            if (px > maxX) maxX = px;
+            if (py < minY) minY = py;
+            if (py > maxY) maxY = py;
+          }
+          return { x: minX - 6, y: minY - 6, w: Math.max(18, maxX - minX + 12), h: Math.max(18, maxY - minY + 12) };
+        }
+        if (el.type === 'line' || el.type === 'arrow') {
+              if (Math.hypot(el.x2 - el.x1, el.y2 - el.y1) >= 24) {
+                segs.push({ id: el.id + '_0', elId: el.id, x1: el.x1, y1: el.y1, x2: el.x2, y2: el.y2 });
+              }
+            } else if (el.type === 'shape') {
+              if (el.shape === 'rect' || el.shape === 'square' || el.shape === 'roundrect') {
+                const x1 = el.x, y1 = el.y, x2 = el.x + el.w, y2 = el.y + el.h;
+                segs.push({ id: el.id + '_t', elId: el.id, x1, y1, x2, y2: y1 });
+                segs.push({ id: el.id + '_r', elId: el.id, x1: x2, y1, x2, y2 });
+                segs.push({ id: el.id + '_b', elId: el.id, x1: x2, y1: y2, x2: x1, y2 });
+                segs.push({ id: el.id + '_l', elId: el.id, x1, y1: y2, x2: x1, y2: y1 });
+              } else if (el.shape === 'triangle') {
+                const ax = el.x + el.w / 2, ay = el.y;
+                const bx = el.x + el.w, by = el.y + el.h;
+                const cx = el.x, cy = el.y + el.h;
+                segs.push({ id: el.id + '_0', elId: el.id, x1: ax, y1: ay, x2: bx, y2: by });
+                segs.push({ id: el.id + '_1', elId: el.id, x1: bx, y1: by, x2: cx, y2: cy });
+                segs.push({ id: el.id + '_2', elId: el.id, x1: cx, y1: cy, x2: ax, y2: ay });
+              } else if (el.shape === 'diamond') {
+                const mx = el.x + el.w / 2, my = el.y + el.h / 2;
+                segs.push({ id: el.id + '_0', elId: el.id, x1: mx, y1: el.y, x2: el.x + el.w, y2: my });
+                segs.push({ id: el.id + '_1', elId: el.id, x1: el.x + el.w, y1: my, x2: mx, y2: el.y + el.h });
+                segs.push({ id: el.id + '_2', elId: el.id, x1: mx, y1: el.y + el.h, x2: el.x, y2: my });
+                segs.push({ id: el.id + '_3', elId: el.id, x1: el.x, y1: my, x2: mx, y2: el.y });
+              }
+            } else if (el.type === 'stroke' && el.points && el.points.length >= 2) {
+              const sp0 = el.points[0], sp1 = el.points[el.points.length - 1];
+              const sd = dist(sp0, sp1);
+              if (sd >= 32 && sd / (pathLength(el.points) || 1) >= 0.88) {
+                segs.push({ id: el.id + '_s', elId: el.id, x1: sp0.x, y1: sp0.y, x2: sp1.x, y2: sp1.y });
+              }
+            }
+          }
+          if (segs.length < 2) return null;
+
+          const ptToSeg = (px, py, s) => {
+            const dx = s.x2 - s.x1, dy = s.y2 - s.y1;
+            const l2 = dx * dx + dy * dy;
+            if (l2 < 1e-6) return { d: Math.hypot(px - s.x1, py - s.y1), t: 0, cx: s.x1, cy: s.y1 };
+            const t = Math.max(0, Math.min(1, ((px - s.x1) * dx + (py - s.y1) * dy) / l2));
+            const cx = s.x1 + t * dx, cy = s.y1 + t * dy;
+            return { d: Math.hypot(px - cx, py - cy), t, cx, cy };
+          };
+
+          const lineIntersect = (a, b) => {
+            const dx1 = a.x2 - a.x1, dy1 = a.y2 - a.y1;
+            const dx2 = b.x2 - b.x1, dy2 = b.y2 - b.y1;
+            const det = dx1 * dy2 - dy1 * dx2;
+            const lenProd = Math.hypot(dx1, dy1) * Math.hypot(dx2, dy2);
+            if (lenProd < 1e-6 || Math.abs(det) / lenProd < 0.08) return null; // nearly parallel (< ~4.5 deg)
+            const t = ((b.x1 - a.x1) * dy2 - (b.y1 - a.y1) * dx2) / det;
+            const u = ((b.x1 - a.x1) * dy1 - (b.y1 - a.y1) * dx1) / det;
+            return { x: a.x1 + t * dx1, y: a.y1 + t * dy1, t, u };
+          };
+
+          const normAngle = (a) => {
+            while (a <= -Math.PI) a += Math.PI * 2;
+            while (a > Math.PI) a -= Math.PI * 2;
+            return a;
+          };
+
+          const END_TOL = 28;
+          const nearStart = [];
+          const nearEnd = [];
+          for (const s of segs) {
+            const r0 = ptToSeg(p0.x, p0.y, s);
+            const r1 = ptToSeg(p1.x, p1.y, s);
+            if (r0.d <= END_TOL) nearStart.push({ seg: s, proj: r0 });
+            if (r1.d <= END_TOL) nearEnd.push({ seg: s, proj: r1 });
+          }
+          if (nearStart.length === 0 || nearEnd.length === 0) return null;
+
+          let best = null;
+          let bestScore = Infinity;
+
+          for (const ns of nearStart) {
+            for (const ne of nearEnd) {
+              if (ns.seg.id === ne.seg.id) continue;
+              const inter = lineIntersect(ns.seg, ne.seg);
+              if (!inter) continue;
+
+              // Vertex must lie on or near both segments (allowing modest overshoot/extension)
+              const vToA = ptToSeg(inter.x, inter.y, ns.seg).d;
+              const vToB = ptToSeg(inter.x, inter.y, ne.seg).d;
+              if (vToA > 48 || vToB > 48) continue;
+
+              const vx = inter.x, vy = inter.y;
+              const r0 = Math.hypot(ns.proj.cx - vx, ns.proj.cy - vy);
+              const r1 = Math.hypot(ne.proj.cx - vx, ne.proj.cy - vy);
+              if (r0 < 12 || r1 < 12) continue;
+              const rMin = Math.min(r0, r1), rMax = Math.max(r0, r1);
+              if (rMin / rMax < 0.42) continue;
+
+              const radius = (r0 + r1) / 2;
+              const a0 = Math.atan2(ns.proj.cy - vy, ns.proj.cx - vx);
+              const a1 = Math.atan2(ne.proj.cy - vy, ne.proj.cx - vx);
+              let sweep = normAngle(a1 - a0);
+              if (Math.abs(sweep) < (5 * Math.PI) / 180) continue;
+
+              // Check if interior stroke points follow the minor arc (or reflex arc) around (vx, vy)
+              const midPt = pts[Math.floor(pts.length / 2)];
+              const aMid = Math.atan2(midPt.y - vy, midPt.x - vx);
+              const midRelMinor = normAngle(aMid - a0) / sweep;
+              if (midRelMinor < -0.20 || midRelMinor > 1.20) {
+                sweep = sweep > 0 ? sweep - Math.PI * 2 : sweep + Math.PI * 2;
+              }
+              const anticlockwise = sweep < 0;
+              const absSweep = Math.abs(sweep);
+              if (absSweep > (350 * Math.PI) / 180) continue;
+
+              let inSector = 0;
+              let radErrSum = 0;
+              let minPtR = Infinity;
+              for (const pt of pts) {
+                const pr = Math.hypot(pt.x - vx, pt.y - vy);
+                if (pr < minPtR) minPtR = pr;
+                radErrSum += Math.abs(pr - radius) / radius;
+                let rel = Math.atan2(pt.y - vy, pt.x - vx) - a0;
+                if (sweep > 0) {
+                  while (rel < -0.35) rel += Math.PI * 2;
+                  while (rel > Math.PI * 2 - 0.35) rel -= Math.PI * 2;
+                } else {
+                  while (rel > 0.35) rel -= Math.PI * 2;
+                  while (rel < -(Math.PI * 2 - 0.35)) rel += Math.PI * 2;
+                }
+                const frac = rel / sweep;
+                if (frac >= -0.25 && frac <= 1.25 && pr >= radius * 0.45 && pr <= radius * 1.65) {
+                  inSector++;
+                }
+              }
+              if (minPtR < radius * 0.38) continue;
+              if (inSector / pts.length < 0.72) continue;
+
+              const avgRadErr = radErrSum / pts.length;
+              if (avgRadErr > 0.42) continue;
+
+              // Ensure the stroke bows outward like an arc (or right-angle corner) rather than curving inward toward V
+              const chordMidR = Math.hypot((ns.proj.cx + ne.proj.cx) / 2 - vx, (ns.proj.cy + ne.proj.cy) / 2 - vy);
+              const actualMidR = Math.hypot(midPt.x - vx, midPt.y - vy);
+              if (absSweep < Math.PI * 0.92 && actualMidR < chordMidR * 0.96) continue;
+
+              const score = (ns.proj.d + ne.proj.d) * 0.5 + avgRadErr * 35 + Math.abs(r0 - r1) * 0.35;
+              if (score < bestScore) {
+                bestScore = score;
+                const deg = Math.round((absSweep * 180) / Math.PI);
+                best = {
+                  kind: 'angle',
+                  vx,
+                  vy,
+                  radius,
+                  startAngle: a0,
+                  endAngle: a0 + sweep,
+                  anticlockwise,
+                  degrees: deg,
+                  label: `${deg}° Angle`,
+                  confidence: 0.95,
+                  box: bbox(pts),
+                };
+              }
+            }
+          }
+
+          return best;
+        }
+
         return {
           recognizeShape,
+          detectAngleArc,
           recognizeMultiStrokeShape,
           recognizeArrow,
           recognizeTable,
@@ -5195,6 +5400,11 @@
       function hitTestElement(el, wx, wy) {
         if (el.hidden) return false;
         const tol = 8 / getCamera().zoom;
+        if (el.type === 'angle') {
+          const d = Math.hypot(wx - el.vx, wy - el.vy);
+          const r = el.radius || 32;
+          return d >= Math.max(4, r - tol * 2.2) && d <= r + tol * 3.5 && pointInRect(wx, wy, getElBounds(el), tol);
+        }
         if (el.type === 'line' || el.type === 'arrow') {
           return distToSegment(wx, wy, el.x1, el.y1, el.x2, el.y2) <= tol + (el.strokeWidth || 2);
         }
@@ -5346,6 +5556,58 @@
           return;
         }
 
+        if (el.type === 'angle') {
+          const vx = el.vx, vy = el.vy;
+          const r = el.radius || 32;
+          const a0 = el.startAngle || 0;
+          const a1 = el.endAngle || 0;
+          const acw = Boolean(el.anticlockwise);
+          const deg = el.degrees != null ? el.degrees : Math.round((Math.abs(a1 - a0) * 180) / Math.PI);
+          const isRightAngle = Math.abs(deg - 90) <= 2;
+
+          // Subtle translucent angle sector fill
+          c.save();
+          c.globalAlpha = (el.opacity ?? 1) * 0.09;
+          c.fillStyle = strokeCol;
+          c.beginPath();
+          c.moveTo(vx, vy);
+          if (isRightAngle) {
+            const sq = Math.min(r, 24);
+            const pAx = vx + Math.cos(a0) * sq, pAy = vy + Math.sin(a0) * sq;
+            const pBx = vx + Math.cos(a1) * sq, pBy = vy + Math.sin(a1) * sq;
+            const pCx = pAx + Math.cos(a1) * sq, pCy = pAy + Math.sin(a1) * sq;
+            c.lineTo(pAx, pAy);
+            c.lineTo(pCx, pCy);
+            c.lineTo(pBx, pBy);
+          } else {
+            c.arc(vx, vy, r, a0, a1, acw);
+          }
+          c.closePath();
+          c.fill();
+          c.restore();
+
+          // Crisp geometric arc or right-angle square indicator
+          c.strokeStyle = strokeCol;
+          c.lineWidth = el.strokeWidth || 2;
+          c.lineCap = 'round';
+          c.lineJoin = 'round';
+          c.beginPath();
+          if (isRightAngle) {
+            const sq = Math.min(r, 24);
+            const pAx = vx + Math.cos(a0) * sq, pAy = vy + Math.sin(a0) * sq;
+            const pBx = vx + Math.cos(a1) * sq, pBy = vy + Math.sin(a1) * sq;
+            const pCx = pAx + Math.cos(a1) * sq, pCy = pAy + Math.sin(a1) * sq;
+            c.moveTo(pAx, pAy);
+            c.lineTo(pCx, pCy);
+            c.lineTo(pBx, pBy);
+          } else {
+            c.arc(vx, vy, r, a0, a1, acw);
+          }
+          c.stroke();
+
+          c.restore();
+          return;
+        }
         if (el.type === 'line' || el.type === 'arrow') {
           c.strokeStyle = strokeCol;
           c.fillStyle = strokeCol;
@@ -6308,6 +6570,16 @@
           }
         }
 
+        // 2.5. Single-stroke Geometric Angle Arc between two intersecting lines/edges
+        if (recogOn && batch.length === 1 && state.settings.recogShape && !insideExistingTable) {
+          const otherEls = getElements().filter(e => e.id !== batch[0].id);
+          const ang = Recognizer.detectAngleArc(batch[0].points, otherEls);
+          if (ang) {
+            applySuggestion(ang, batch, true);
+            return;
+          }
+        }
+
         // 3. Single-stroke geometric shape (skip if it's a √ radical stroke)
         if (recogOn && batch.length === 1 && state.settings.recogShape && !insideExistingTable && !Recognizer.detectRadicalStroke(batch[0].points)) {
           const shp = Recognizer.recognizeShape(batch[0].points);
@@ -6448,7 +6720,22 @@
         currentPage().elements = getElements().filter(e => !sourceIdSet.has(e.id));
 
         let created = null;
-        if (suggestion.kind === 'shape') {
+        if (suggestion.kind === 'angle') {
+          created = {
+            id: uid('ang'),
+            type: 'angle',
+            vx: suggestion.vx,
+            vy: suggestion.vy,
+            radius: suggestion.radius,
+            startAngle: suggestion.startAngle,
+            endAngle: suggestion.endAngle,
+            anticlockwise: Boolean(suggestion.anticlockwise),
+            degrees: suggestion.degrees,
+            strokeColor: ref.strokeColor,
+            strokeWidth: Math.max(1.8, Math.min(3.5, ref.strokeWidth || 2.2)),
+            opacity: ref.opacity,
+          };
+        } else if (suggestion.kind === 'shape') {
           if (suggestion.shape === 'line' || suggestion.shape === 'arrow') {
             created = {
               id: uid(suggestion.shape === 'arrow' ? 'ar' : 'ln'),
@@ -6889,6 +7176,8 @@
             if (!el) continue;
             if (el.type === 'stroke') {
               el.points = o.points.map(p => ({ x: p.x + dx, y: p.y + dy }));
+            } else if (el.type === 'angle') {
+              el.vx = o.vx + dx; el.vy = o.vy + dy;
             } else if (el.type === 'line' || el.type === 'arrow') {
               el.x1 = o.x1 + dx; el.y1 = o.y1 + dy; el.x2 = o.x2 + dx; el.y2 = o.y2 + dy;
             } else {
@@ -8753,6 +9042,13 @@
           if (el.type === 'stroke' && el.points.length > 1) {
             const d = el.points.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
             parts.push(`<path d="${d}" fill="none" stroke="${el.strokeColor}" stroke-width="${el.strokeWidth || 2.5}" stroke-linecap="round"/>`);
+          } else if (el.type === 'angle') {
+            const r = el.radius || 32, a0 = el.startAngle || 0, a1 = el.endAngle || 0;
+            const sx = el.vx + Math.cos(a0) * r, sy = el.vy + Math.sin(a0) * r;
+            const ex = el.vx + Math.cos(a1) * r, ey = el.vy + Math.sin(a1) * r;
+            const large = Math.abs(a1 - a0) > Math.PI ? 1 : 0;
+            const sweepFlag = el.anticlockwise ? 0 : 1;
+            parts.push(`<path d="M${sx.toFixed(1)} ${sy.toFixed(1)} A${r.toFixed(1)} ${r.toFixed(1)} 0 ${large} ${sweepFlag} ${ex.toFixed(1)} ${ey.toFixed(1)}" fill="none" stroke="${el.strokeColor}" stroke-width="${el.strokeWidth || 2}" stroke-linecap="round"/>`);
           } else if (el.type === 'line' || el.type === 'arrow') {
             parts.push(`<line x1="${el.x1}" y1="${el.y1}" x2="${el.x2}" y2="${el.y2}" stroke="${el.strokeColor}" stroke-width="${el.strokeWidth || 2.5}"/>`);
           } else if (el.type === 'shape') {
