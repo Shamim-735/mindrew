@@ -1358,6 +1358,28 @@
       pointer-events: none !important;
     }
 
+    .showcase-close-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--text-muted);
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      pointer-events: auto;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .showcase-close-btn:hover {
+      background: rgba(148, 163, 184, 0.16);
+      color: var(--text-primary);
+    }
+
     .showcase-badge {
       display: inline-flex;
       align-items: center;
@@ -2101,6 +2123,9 @@
 
     <!-- Animated 5-Second Feature Showcase (auto-hides when you draw) -->
     <div class="empty-hint" id="empty-hint" aria-live="polite">
+      <button class="showcase-close-btn" id="btn-dismiss-hint" title="Dismiss" aria-label="Dismiss welcome card">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
       <div class="showcase-badge">
         <span class="showcase-badge-dot"></span>
         <span id="showcase-badge-text">Mindrew · Handwriting AI</span>
@@ -5205,6 +5230,20 @@
       };
 
       const STORAGE_KEY = 'mindrew_state_v2';
+      const SESSION_HINT_KEY = 'mindrew_welcome_dismissed_session';
+      let welcomeCardDismissed = (() => {
+        try { return sessionStorage.getItem(SESSION_HINT_KEY) === '1'; } catch { return false; }
+      })();
+      let showcaseStopFn = null;
+
+      function dismissWelcomeCard() {
+        if (welcomeCardDismissed) return;
+        welcomeCardDismissed = true;
+        try { sessionStorage.setItem(SESSION_HINT_KEY, '1'); } catch {}
+        const hintEl = document.getElementById('empty-hint');
+        if (hintEl) hintEl.classList.add('hidden');
+        if (typeof showcaseStopFn === 'function') showcaseStopFn();
+      }
       let saveTimer = null;
 
       const currentPage = () => state.pages[state.activePageIndex];
@@ -5999,8 +6038,14 @@
 
         ctx.restore();
 
-        // Update empty state visibility
-        document.getElementById('empty-hint').classList.toggle('hidden', els.length > 0 || !!draftElement);
+        // Update empty state visibility (once per browser session)
+        const emptyHintEl = document.getElementById('empty-hint');
+        if (emptyHintEl) {
+          if (!welcomeCardDismissed && (els.length > 0 || !!draftElement) && !emptyHintEl.classList.contains('hidden')) {
+            dismissWelcomeCard();
+          }
+          emptyHintEl.classList.toggle('hidden', welcomeCardDismissed || els.length > 0 || !!draftElement);
+        }
         const zPct = `${Math.round(cam.zoom * 100)}%`;
         document.getElementById('btn-zoom-reset').textContent = zPct;
         const mblZ = document.getElementById('mbl-zoom-reset');
@@ -6921,6 +6966,8 @@
       canvas.addEventListener('pointerdown', (e) => {
         closeAllFlyouts();
         hideContextMenu();
+        const hintEl = document.getElementById('empty-hint');
+        if (hintEl && !hintEl.classList.contains('hidden')) dismissWelcomeCard();
 
         const isPen = e.pointerType === 'pen';
         const isStylusEraser = isPen && (e.button === 5 || (e.buttons & 32) !== 0 || e.button === 2 || (e.buttons & 2) !== 0);
@@ -9542,8 +9589,15 @@
       render();
       renderPagesList();
 
-      // 5-second animated empty-canvas feature showcase
+      // 5-second animated empty-canvas feature showcase (shown at most once per browser session)
       (function initFeatureShowcase() {
+        const dismissBtn = document.getElementById('btn-dismiss-hint');
+        if (dismissBtn) dismissBtn.addEventListener('click', (e) => { e.stopPropagation(); dismissWelcomeCard(); });
+        if (welcomeCardDismissed) {
+          const hintEl = document.getElementById('empty-hint');
+          if (hintEl) hintEl.classList.add('hidden');
+          return;
+        }
         const slides = Array.from(document.querySelectorAll('.showcase-slide'));
         const dots = Array.from(document.querySelectorAll('.showcase-dot'));
         const badgeText = document.getElementById('showcase-badge-text');
@@ -9551,6 +9605,7 @@
         if (slides.length === 0) return;
         let idx = 0;
         let timer = null;
+        showcaseStopFn = () => { if (timer) { clearInterval(timer); timer = null; } };
 
         function showSlide(n) {
           idx = (n + slides.length) % slides.length;
