@@ -5171,6 +5171,8 @@
         highlighterWidth: 18,
         highlighterOpacity: 0.36,
         eraserSize: 18,
+        eraserMode: 'auto', // 'auto' (whole stroke/object) | 'manual' (gradual pixel-style carving)
+        eraserCursorPos: null,
         stickyColor: '#fef08a',
         stickyFontSize: 15,
         laserColor: '#ef4444',
@@ -5562,8 +5564,6 @@
           const a0 = el.startAngle || 0;
           const a1 = el.endAngle || 0;
           const acw = Boolean(el.anticlockwise);
-          const deg = el.degrees != null ? el.degrees : Math.round((Math.abs(a1 - a0) * 180) / Math.PI);
-          const isRightAngle = Math.abs(deg - 90) <= 2;
 
           // Subtle translucent angle sector fill
           c.save();
@@ -5571,38 +5571,18 @@
           c.fillStyle = strokeCol;
           c.beginPath();
           c.moveTo(vx, vy);
-          if (isRightAngle) {
-            const sq = Math.min(r, 24);
-            const pAx = vx + Math.cos(a0) * sq, pAy = vy + Math.sin(a0) * sq;
-            const pBx = vx + Math.cos(a1) * sq, pBy = vy + Math.sin(a1) * sq;
-            const pCx = pAx + Math.cos(a1) * sq, pCy = pAy + Math.sin(a1) * sq;
-            c.lineTo(pAx, pAy);
-            c.lineTo(pCx, pCy);
-            c.lineTo(pBx, pBy);
-          } else {
-            c.arc(vx, vy, r, a0, a1, acw);
-          }
+          c.arc(vx, vy, r, a0, a1, acw);
           c.closePath();
           c.fill();
           c.restore();
 
-          // Crisp geometric arc or right-angle square indicator
+          // Crisp circular angle arc
           c.strokeStyle = strokeCol;
           c.lineWidth = el.strokeWidth || 2;
           c.lineCap = 'round';
           c.lineJoin = 'round';
           c.beginPath();
-          if (isRightAngle) {
-            const sq = Math.min(r, 24);
-            const pAx = vx + Math.cos(a0) * sq, pAy = vy + Math.sin(a0) * sq;
-            const pBx = vx + Math.cos(a1) * sq, pBy = vy + Math.sin(a1) * sq;
-            const pCx = pAx + Math.cos(a1) * sq, pCy = pAy + Math.sin(a1) * sq;
-            c.moveTo(pAx, pAy);
-            c.lineTo(pCx, pCy);
-            c.lineTo(pBx, pBy);
-          } else {
-            c.arc(vx, vy, r, a0, a1, acw);
-          }
+          c.arc(vx, vy, r, a0, a1, acw);
           c.stroke();
 
           c.restore();
@@ -5963,6 +5943,21 @@
             ctx.stroke();
             ctx.restore();
           }
+        }
+
+        // Manual Eraser live circular brush preview
+        if (state.tool === 'eraser' && state.eraserMode === 'manual' && state.eraserCursorPos) {
+          const er = Math.max(4, (state.eraserSize || 18) / 2);
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(state.eraserCursorPos.x, state.eraserCursorPos.y, er, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(251, 113, 133, 0.12)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(251, 113, 133, 0.85)';
+          ctx.lineWidth = 1.4 / cam.zoom;
+          ctx.setLineDash([4 / cam.zoom, 3 / cam.zoom]);
+          ctx.stroke();
+          ctx.restore();
         }
 
         ctx.restore();
@@ -6933,8 +6928,10 @@
 
         if (state.tool === 'eraser') {
           pushHistory();
-          interaction = { mode: 'erase' };
-          eraseAt(w.x, w.y);
+          state.eraserCursorPos = { x: w.x, y: w.y };
+          interaction = { mode: 'erase', lastX: w.x, lastY: w.y };
+          eraseAt(w.x, w.y, w.x, w.y);
+          if (state.eraserMode === 'manual') render();
           return;
         }
 
@@ -7114,7 +7111,17 @@
           }
         }
 
-        if (!interaction || interaction.mode === 'pinch') return;
+        if (!interaction) {
+          if (state.tool === 'eraser' && state.eraserMode === 'manual') {
+            state.eraserCursorPos = screenToWorld(sx, sy);
+            render();
+          } else if (state.eraserCursorPos) {
+            state.eraserCursorPos = null;
+            render();
+          }
+          return;
+        }
+        if (interaction.mode === 'pinch') return;
         const w = screenToWorld(sx, sy);
 
         if (interaction.mode === 'pan') {
@@ -7129,7 +7136,11 @@
           return;
         }
         if (interaction.mode === 'erase') {
-          eraseAt(w.x, w.y);
+          state.eraserCursorPos = { x: w.x, y: w.y };
+          eraseAt(w.x, w.y, interaction.lastX ?? w.x, interaction.lastY ?? w.y);
+          interaction.lastX = w.x;
+          interaction.lastY = w.y;
+          if (state.eraserMode === 'manual') render();
           return;
         }
         if (interaction.mode === 'draw-stroke' && draftElement) {
@@ -7325,12 +7336,163 @@
         }
       });
 
-      function eraseAt(wx, wy) {
+      canvas.addEventListener('pointerleave', () => {
+        if (state.eraserCursorPos) {
+          state.eraserCursorPos = null;
+          render();
+        }
+      });
+
+      function sampleElementOutlinePoints(el, step) {
+        const densify = (pts) => {
+          if (!pts || pts.length < 2) return pts || [];
+          const out = [pts[0]];
+          for (let i = 1; i < pts.length; i++) {
+            const a = pts[i - 1], b = pts[i];
+            const d = Math.hypot(b.x - a.x, b.y - a.y);
+            if (d > step) {
+              const n = Math.ceil(d / step);
+              for (let k = 1; k <= n; k++) {
+                const t = k / n;
+                out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+              }
+            } else {
+              out.push(b);
+            }
+          }
+          return out;
+        };
+
+        if (el.type === 'stroke' && el.points) return densify(el.points);
+        if (el.type === 'line' || el.type === 'arrow') {
+          return densify([{ x: el.x1, y: el.y1 }, { x: el.x2, y: el.y2 }]);
+        }
+        if (el.type === 'angle') {
+          const r = el.radius || 32, a0 = el.startAngle || 0, a1 = el.endAngle || 0;
+          const arcLen = Math.abs(a1 - a0) * r;
+          const n = Math.max(8, Math.ceil(arcLen / step));
+          const pts = [];
+          for (let i = 0; i <= n; i++) {
+            const a = a0 + ((a1 - a0) * i) / n;
+            pts.push({ x: el.vx + Math.cos(a) * r, y: el.vy + Math.sin(a) * r });
+          }
+          return pts;
+        }
+        if (el.type === 'shape' && (!el.fillColor || el.fillColor === 'transparent')) {
+          const { x, y, w, h } = el;
+          if (el.shape === 'circle' || el.shape === 'ellipse') {
+            const cx = x + w / 2, cy = y + h / 2, rx = w / 2, ry = h / 2;
+            const perim = Math.PI * (3 * (rx + ry) - Math.sqrt((3 * rx + ry) * (rx + 3 * ry)));
+            const n = Math.max(24, Math.ceil(perim / step));
+            const pts = [];
+            for (let i = 0; i <= n; i++) {
+              const a = (i / n) * Math.PI * 2;
+              pts.push({ x: cx + Math.cos(a) * rx, y: cy + Math.sin(a) * ry });
+            }
+            return pts;
+          }
+          if (el.shape === 'triangle') {
+            return densify([
+              { x: x + w / 2, y },
+              { x: x + w, y: y + h },
+              { x, y: y + h },
+              { x: x + w / 2, y },
+            ]);
+          }
+          if (el.shape === 'diamond') {
+            return densify([
+              { x: x + w / 2, y },
+              { x: x + w, y: y + h / 2 },
+              { x: x + w / 2, y: y + h },
+              { x, y: y + h / 2 },
+              { x: x + w / 2, y },
+            ]);
+          }
+          return densify([
+            { x, y }, { x: x + w, y }, { x: x + w, y: y + h }, { x, y: y + h }, { x, y },
+          ]);
+        }
+        return null;
+      }
+
+      function eraseAt(wx, wy, prevX = wx, prevY = wy) {
+        if (state.eraserMode === 'manual') {
+          const r = Math.max(4, (state.eraserSize || 18) / 2);
+          const step = Math.max(3, Math.min(6, r * 0.4));
+          const minX = Math.min(wx, prevX) - r - 6;
+          const maxX = Math.max(wx, prevX) + r + 6;
+          const minY = Math.min(wy, prevY) - r - 6;
+          const maxY = Math.max(wy, prevY) + r + 6;
+
+          const els = getElements();
+          const nextEls = [];
+          let changed = false;
+
+          for (const el of els) {
+            if (el.hidden) { nextEls.push(el); continue; }
+            const b = getElBounds(el);
+            const pad = (el.strokeWidth || 2.5) / 2 + 4;
+            if (b.x + b.w + pad < minX || b.x - pad > maxX || b.y + b.h + pad < minY || b.y - pad > maxY) {
+              nextEls.push(el);
+              continue;
+            }
+
+            const pts = sampleElementOutlinePoints(el, step);
+            if (!pts || pts.length < 2) {
+              // Keep structured elements (text, tables, stickies, images, filled shapes) safe in manual ink-carving mode
+              nextEls.push(el);
+              continue;
+            }
+
+            const hitR = r + (el.strokeWidth || 2) * 0.35;
+            let hitAny = false;
+            const runs = [];
+            let curRun = [];
+            for (const p of pts) {
+              if (distToSegment(p.x, p.y, prevX, prevY, wx, wy) <= hitR) {
+                hitAny = true;
+                if (curRun.length >= 2) runs.push(curRun);
+                curRun = [];
+              } else {
+                curRun.push(p);
+              }
+            }
+            if (curRun.length >= 2) runs.push(curRun);
+
+            if (!hitAny) {
+              nextEls.push(el);
+              continue;
+            }
+
+            changed = true;
+            for (let ri = 0; ri < runs.length; ri++) {
+              nextEls.push({
+                id: ri === 0 && el.type === 'stroke' ? el.id : uid('st'),
+                type: 'stroke',
+                tool: el.tool || 'pen',
+                points: runs[ri],
+                strokeColor: el.strokeColor,
+                strokeWidth: el.strokeWidth || 2.5,
+                strokeDash: el.strokeDash || 'solid',
+                opacity: el.opacity ?? 1,
+              });
+            }
+          }
+
+          if (changed) {
+            currentPage().elements = nextEls;
+            persistState();
+            render();
+          }
+          return;
+        }
+
+        // Auto mode: erase whole strokes & objects on touch
         const r = Math.max(8, state.eraserSize || 18);
         const before = getElements().length;
         currentPage().elements = getElements().filter(el => {
           if (el.type === 'stroke' && el.points) {
-            return !el.points.some(p => Math.hypot(p.x - wx, p.y - wy) <= r + (el.strokeWidth || 2) / 2);
+            return !el.points.some(p => distToSegment(p.x, p.y, prevX, prevY, wx, wy) <= r + (el.strokeWidth || 2) / 2);
           }
           if (hitTestElement(el, wx, wy)) return false;
           const b = getElBounds(el);
@@ -7850,6 +8012,12 @@
           const sizes = [10, 18, 30, 48];
           html = `
             <div class="opt-group">
+              <span class="opt-label">Mode</span>
+              <button class="opt-pill-btn ${state.eraserMode === 'auto' ? 'active' : ''}" data-era-mode="auto" title="Auto: Erase whole strokes and objects on touch">Auto</button>
+              <button class="opt-pill-btn ${state.eraserMode === 'manual' ? 'active' : ''}" data-era-mode="manual" title="Manual: Gradually erase parts of strokes">Manual</button>
+            </div>
+            <div class="opt-sep"></div>
+            <div class="opt-group">
               <span class="opt-label">Size</span>
               ${sizes.map(sz => `<button class="opt-size-btn ${Math.abs(state.eraserSize - sz) < 3 ? 'active' : ''}" data-era-size="${sz}" title="${sz}px"><span style="width:${Math.min(15, Math.round(sz / 3) + 4)}px;height:${Math.min(15, Math.round(sz / 3) + 4)}px;border-radius:50%;border:1.5px solid currentColor;display:block;"></span></button>`).join('')}
               <input type="range" class="opt-slider" id="opt-era-slider" min="8" max="60" step="2" value="${state.eraserSize}" />
@@ -7927,7 +8095,7 @@
         let miniColor = state.strokeColor;
         let miniText = `${state.strokeWidth}px`;
         if (t === 'highlighter') { miniColor = state.highlighterColor; miniText = `${state.highlighterWidth}px`; }
-        else if (t === 'eraser') { miniColor = '#fb7185'; miniText = `Eraser ${state.eraserSize}px`; }
+        else if (t === 'eraser') { miniColor = '#fb7185'; miniText = `${state.eraserMode === 'manual' ? 'Manual' : 'Auto'} ${state.eraserSize}px`; }
         else if (t === 'laser') { miniColor = state.laserColor; miniText = 'Laser'; }
         else if (t === 'text') { miniColor = state.strokeColor; miniText = `Text ${state.fontSize}px`; }
         else if (t === 'sticky') { miniColor = state.stickyColor; miniText = 'Sticky'; }
@@ -7992,6 +8160,13 @@
           const v = bar.querySelector('#opt-hi-op-val');
           if (v) v.textContent = `${Math.round(state.highlighterOpacity * 100)}%`;
         });
+        bar.querySelectorAll('[data-era-mode]').forEach(b => b.addEventListener('click', () => {
+          state.eraserMode = b.dataset.eraMode === 'manual' ? 'manual' : 'auto';
+          if (state.eraserMode !== 'manual') state.eraserCursorPos = null;
+          renderToolOptionsBar();
+          render();
+          showToast(state.eraserMode === 'manual' ? 'Manual Eraser (gradual)' : 'Auto Eraser (whole stroke)');
+        }));
         bar.querySelectorAll('[data-era-size]').forEach(b => b.addEventListener('click', () => {
           state.eraserSize = parseFloat(b.dataset.eraSize);
           renderToolOptionsBar();
