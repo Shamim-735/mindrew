@@ -2221,7 +2221,110 @@
       .modal-card { max-height: calc(100dvh - 16px); padding: 12px 14px; }
       .toast { top: calc(78px + env(safe-area-inset-top)); }
     }
+
+    /* PDF Study Bar */
+    .pdf-study-bar {
+      position: fixed;
+      top: 62px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      z-index: 42;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      font-size: 12px;
+      color: var(--text);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: calc(100vw - 24px);
+    }
+    .pdf-study-bar.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+    .pdf-study-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(239, 68, 68, 0.14);
+      color: #ef4444;
+      font-weight: 700;
+      font-size: 10.5px;
+      letter-spacing: 0.03em;
+      flex-shrink: 0;
+    }
+    .pdf-study-name {
+      max-width: 150px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 600;
+      font-size: 11.5px;
+      color: var(--text);
+    }
+    .pdf-study-sep {
+      width: 1px;
+      height: 16px;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+    .pdf-nav-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 24px;
+      min-width: 24px;
+      padding: 0 7px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+      white-space: nowrap;
+    }
+    .pdf-nav-btn:hover:not(:disabled) {
+      background: var(--hover);
+      border-color: var(--border);
+    }
+    .pdf-nav-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+    .pdf-nav-btn.active {
+      background: rgba(37, 99, 235, 0.14);
+      border-color: rgba(37, 99, 235, 0.32);
+      color: var(--accent);
+    }
+    .pdf-page-ind {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      min-width: 64px;
+      text-align: center;
+      user-select: none;
+    }
+    @media (max-width: 680px) {
+      .pdf-study-name { display: none; }
+      .pdf-study-bar { padding: 4px 8px; gap: 4px; }
+    }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
 </head>
 <body>
   <div class="app-shell" id="app-shell">
@@ -2364,6 +2467,9 @@
         </button>
         <button class="icon-btn hide-sm" id="btn-share" title="Share board" aria-label="Share board">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-open-pdf-top" title="Open PDF for Study" aria-label="Open PDF for Study">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15h6"/><path d="M12 12v6"/></svg>
         </button>
         <button class="icon-btn" id="btn-export" title="Export board" aria-label="Export board" style="color:var(--accent);">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -2547,6 +2653,7 @@
         </button>
 
         <input type="file" id="image-file-input" accept="image/*" hidden />
+        <input type="file" id="pdf-file-input" accept="application/pdf,.pdf" hidden />
         <input type="file" id="json-import-input" accept=".json,application/json" hidden />
       </nav>
     </div>
@@ -2594,7 +2701,29 @@
           <svg viewBox="0 0 24 24"><defs><linearGradient id="i-img-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#bae6fd"/><stop offset="100%" stop-color="#0ea5e9"/></linearGradient><linearGradient id="i-img-m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#34d399"/><stop offset="100%" stop-color="#047857"/></linearGradient></defs><rect x="3.2" y="4" width="17.6" height="16" rx="3.4" fill="url(#i-img-sky)" stroke="#ffffff" stroke-width="1.2"/><circle cx="8.6" cy="9" r="2.1" fill="#fef08a"/><path d="M3.8 17.5l4.9-5.3 3.4 3.5 3-3.4 5.1 5.2a2.5 2.5 0 0 1-2.4 2H6.2a2.5 2.5 0 0 1-2.4-2z" fill="url(#i-img-m1)"/></svg>
           <span>Image</span>
         </button>
+        <button class="more-tool-item" id="btn-pdf-upload" data-pin-tool="pdf" data-pin-label="Open PDF" draggable="true">
+          <svg viewBox="0 0 24 24"><defs><linearGradient id="i-pdf-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fca5a5"/><stop offset="55%" stop-color="#ef4444"/><stop offset="100%" stop-color="#b91c1c"/></linearGradient></defs><path d="M6 2.8h8.2L19.2 7.8v12.4a1.8 1.8 0 0 1-1.8 1.8H6a1.8 1.8 0 0 1-1.8-1.8V4.6A1.8 1.8 0 0 1 6 2.8z" fill="url(#i-pdf-bg)"/><path d="M14.2 2.8v4.2a1 1 0 0 0 1 1h4l-5-5.2z" fill="#fecaca"/><text x="11.7" y="16.4" text-anchor="middle" fill="#ffffff" font-size="5.8" font-weight="800" font-family="system-ui,sans-serif">PDF</text></svg>
+          <span>Open PDF</span>
+        </button>
       </div>
+    </div>
+
+    <!-- Floating PDF Study Bar (auto-visible when studying a PDF) -->
+    <div class="pdf-study-bar" id="pdf-study-bar" role="region" aria-label="PDF Study Controls">
+      <span class="pdf-study-badge">PDF</span>
+      <span class="pdf-study-name" id="pdf-study-name">Document.pdf</span>
+      <div class="pdf-study-sep"></div>
+      <button class="pdf-nav-btn" id="pdf-prev-page" title="Previous PDF page" aria-label="Previous PDF page">‹</button>
+      <span class="pdf-page-ind" id="pdf-page-ind">1 / 1</span>
+      <button class="pdf-nav-btn" id="pdf-next-page" title="Next PDF page" aria-label="Next PDF page">›</button>
+      <div class="pdf-study-sep"></div>
+      <button class="pdf-nav-btn" id="pdf-zoom-out" title="Zoom out PDF (−)" aria-label="Zoom out PDF">−</button>
+      <button class="pdf-nav-btn" id="pdf-zoom-fit" title="Reset to crisp reading width" aria-label="Fit PDF width" style="font-family:var(--font-mono);min-width:48px;">140%</button>
+      <button class="pdf-nav-btn" id="pdf-zoom-in" title="Zoom in PDF (+)" aria-label="Zoom in PDF">+</button>
+      <div class="pdf-study-sep"></div>
+      <button class="pdf-nav-btn active" id="pdf-lock-toggle" title="Lock PDF pages while drawing and erasing">Locked</button>
+      <button class="pdf-nav-btn" id="pdf-night-toggle" title="Invert PDF paper for dark-room reading">Night</button>
+      <button class="pdf-nav-btn" id="pdf-open-another" title="Open another PDF">+ PDF</button>
     </div>
 
     <!-- Shapes Flyout -->
@@ -5653,7 +5782,7 @@
       }
 
       function hitTestElement(el, wx, wy) {
-        if (el.hidden) return false;
+        if (el.hidden || el.locked) return false;
         const tol = 8 / getCamera().zoom;
         if (el.type === 'angle') {
           const d = Math.hypot(wx - el.vx, wy - el.vy);
@@ -6072,7 +6201,34 @@
             img.src = el.src;
             imgCache.set(el.src, img);
           }
-          if (img.complete && img.naturalWidth > 0) {
+          if (el.isPdfPage) {
+            c.save();
+            c.shadowColor = 'rgba(0, 0, 0, 0.22)';
+            c.shadowBlur = 18;
+            c.shadowOffsetY = 6;
+            c.fillStyle = state.pdfNightMode ? '#181a20' : '#ffffff';
+            c.fillRect(el.x, el.y, el.w, el.h);
+            c.restore();
+            if (img.complete && img.naturalWidth > 0) {
+              c.save();
+              if (state.pdfNightMode) {
+                c.filter = 'invert(0.90) hue-rotate(180deg) contrast(0.96)';
+              }
+              c.drawImage(img, el.x, el.y, el.w, el.h);
+              c.restore();
+            }
+            c.strokeStyle = state.pdfNightMode ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.14)';
+            c.lineWidth = 1 / Math.max(0.4, getCamera().zoom);
+            c.strokeRect(el.x, el.y, el.w, el.h);
+            if (el.pdfPageNum) {
+              c.save();
+              c.font = '600 11px Inter, system-ui, sans-serif';
+              c.fillStyle = getCssVar('--text-muted') || '#94a3b8';
+              c.textBaseline = 'bottom';
+              c.fillText(`Page ${el.pdfPageNum}`, el.x + 2, el.y - 6);
+              c.restore();
+            }
+          } else if (img.complete && img.naturalWidth > 0) {
             c.drawImage(img, el.x, el.y, el.w, el.h);
           } else {
             c.fillStyle = getCssVar('--bg-panel-alt');
@@ -6234,6 +6390,7 @@
           ctx.stroke();
           ctx.restore();
         }
+        if (typeof updatePdfStudyBar === 'function') updatePdfStudyBar();
 
         ctx.restore();
 
@@ -7699,6 +7856,7 @@
           marqueeRect = null;
           if (mr.w > 4 && mr.h > 4) {
             const hits = getElements().filter(el => {
+              if (el.hidden || el.locked) return false;
               const b = getElBounds(el);
               return b.x + b.w >= mr.x && b.x <= mr.x + mr.w && b.y + b.h >= mr.y && b.y <= mr.y + mr.h;
             });
@@ -7806,7 +7964,7 @@
           let changed = false;
 
           for (const el of els) {
-            if (el.hidden) { nextEls.push(el); continue; }
+            if (el.hidden || el.locked) { nextEls.push(el); continue; }
             const b = getElBounds(el);
             const pad = (el.strokeWidth || 2.5) / 2 + 4;
             if (b.x + b.w + pad < minX || b.x - pad > maxX || b.y + b.h + pad < minY || b.y - pad > maxY) {
@@ -7869,6 +8027,7 @@
         const r = Math.max(8, state.eraserSize || 18);
         const before = getElements().length;
         currentPage().elements = getElements().filter(el => {
+          if (el.locked) return true;
           if (el.type === 'stroke' && el.points) {
             return !el.points.some(p => distToSegment(p.x, p.y, prevX, prevY, wx, wy) <= r + (el.strokeWidth || 2) / 2);
           }
@@ -8119,8 +8278,261 @@
       container.addEventListener('dragover', (e) => e.preventDefault());
       container.addEventListener('drop', (e) => {
         e.preventDefault();
-        const files = Array.from(e.dataTransfer.files || []).filter(f => f.type.startsWith('image/'));
+        const allFiles = Array.from(e.dataTransfer.files || []);
+        const pdfFile = allFiles.find(f => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'));
+        if (pdfFile) {
+          openPdfForStudy(pdfFile);
+          return;
+        }
+        const files = allFiles.filter(f => f.type.startsWith('image/'));
         files.forEach((file, idx) => insertImageBlob(file, idx, 'Image dropped'));
+      });
+
+      // ==================== PDF STUDY & ANNOTATION ====================
+      if (typeof pdfjsLib !== 'undefined' && pdfjsLib.GlobalWorkerOptions) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+      }
+
+      function getPdfPagesOnCurrentBoard() {
+        return getElements()
+          .filter(el => el.isPdfPage)
+          .sort((a, b) => (a.pdfPageNum || 0) - (b.pdfPageNum || 0));
+      }
+
+      function getCurrentVisiblePdfIndex(pdfPages) {
+        if (!pdfPages.length) return 0;
+        const cam = getCamera();
+        const viewCenterY = cam.y;
+        let bestIdx = 0;
+        let bestDist = Infinity;
+        pdfPages.forEach((pg, idx) => {
+          const midY = pg.y + pg.h / 2;
+          const d = Math.abs(midY - viewCenterY);
+          if (d < bestDist) { bestDist = d; bestIdx = idx; }
+        });
+        return bestIdx;
+      }
+
+      function updatePdfStudyBar() {
+        const bar = document.getElementById('pdf-study-bar');
+        if (!bar) return;
+        const pdfPages = getPdfPagesOnCurrentBoard();
+        if (!pdfPages.length) {
+          bar.classList.remove('visible');
+          return;
+        }
+        bar.classList.add('visible');
+        const idx = getCurrentVisiblePdfIndex(pdfPages);
+        const nameEl = document.getElementById('pdf-study-name');
+        const indEl = document.getElementById('pdf-page-ind');
+        const prevBtn = document.getElementById('pdf-prev-page');
+        const nextBtn = document.getElementById('pdf-next-page');
+        const lockBtn = document.getElementById('pdf-lock-toggle');
+        const nightBtn = document.getElementById('pdf-night-toggle');
+        const pdfName = pdfPages[0].pdfName || currentPage().name || 'Document.pdf';
+        if (nameEl) { nameEl.textContent = pdfName; nameEl.title = pdfName; }
+        if (indEl) indEl.textContent = `${idx + 1} / ${pdfPages.length}`;
+        if (prevBtn) prevBtn.disabled = idx <= 0;
+        if (nextBtn) nextBtn.disabled = idx >= pdfPages.length - 1;
+        const isLocked = pdfPages.every(p => p.locked !== false);
+        if (lockBtn) {
+          lockBtn.textContent = isLocked ? 'Locked' : 'Unlocked';
+          lockBtn.classList.toggle('active', isLocked);
+        }
+        if (nightBtn) {
+          nightBtn.classList.toggle('active', !!state.pdfNightMode);
+        }
+        const zoomBtn = document.getElementById('pdf-zoom-fit');
+        if (zoomBtn) {
+          zoomBtn.textContent = `${Math.round((getCamera().zoom || 1) * 100)}%`;
+        }
+      }
+
+      function getPdfReadingZoom(pg) {
+        const w = container.clientWidth || window.innerWidth;
+        if (w < 720) {
+          return Math.min(1.8, Math.max(0.85, (w - 24) / pg.w));
+        }
+        const targetW = Math.min(w - 84, w * 0.88);
+        return Math.min(2.2, Math.max(1.3, targetW / pg.w));
+      }
+
+      function jumpToPdfPage(targetIdx, keepZoom = false) {
+        const pdfPages = getPdfPagesOnCurrentBoard();
+        if (!pdfPages.length) return;
+        const clamped = Math.max(0, Math.min(pdfPages.length - 1, targetIdx));
+        const pg = pdfPages[clamped];
+        const h = container.clientHeight || window.innerHeight;
+        const cam = getCamera();
+        const zoom = keepZoom ? Math.max(0.3, Math.min(5, cam.zoom || 1)) : getPdfReadingZoom(pg);
+        cam.zoom = zoom;
+        cam.x = pg.x + pg.w / 2;
+        // Align the top of the PDF page cleanly below the PDF Study Bar
+        const topOffsetWorld = Math.max(0, (h / 2 - 114) / zoom);
+        cam.y = pg.y + Math.min(pg.h / 2, topOffsetWorld);
+        updateUI();
+        render();
+      }
+
+      async function openPdfForStudy(file) {
+        if (!file) return;
+        if (typeof pdfjsLib === 'undefined') {
+          showToast('PDF engine is still loading — please try again in a moment');
+          return;
+        }
+        const shortName = file.name.replace(/\.pdf$/i, '').slice(0, 36) || 'PDF Study';
+        showToast(`Opening "${file.name}"…`);
+        try {
+          const arrayBuffer = await file.arrayBuffer();
+          const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
+          const pdfDoc = await loadingTask.promise;
+          const numPages = pdfDoc.numPages;
+
+          // Create a dedicated study board page if the current page already has content
+          if (getElements().length > 0) {
+            state.pages.push({
+              id: uid('page'),
+              name: shortName,
+              elements: [],
+              camera: { x: 0, y: 0, zoom: 1 }
+            });
+            state.activePageIndex = state.pages.length - 1;
+          } else {
+            currentPage().name = shortName;
+          }
+          if (typeof dismissWelcomeCard === 'function') dismissWelcomeCard();
+
+          const worldWidth = 780;
+          const pageGap = 36;
+          let curY = 0;
+          const renderCanvas = document.createElement('canvas');
+          const rctx = renderCanvas.getContext('2d');
+          const newElements = [];
+
+          for (let p = 1; p <= numPages; p++) {
+            showToast(`Loading PDF page ${p} / ${numPages}…`);
+            const page = await pdfDoc.getPage(p);
+            const baseVp = page.getViewport({ scale: 1 });
+            const renderScale = Math.min(2.8, Math.max(2.0, 2000 / baseVp.width));
+            const vp = page.getViewport({ scale: renderScale });
+            renderCanvas.width = Math.round(vp.width);
+            renderCanvas.height = Math.round(vp.height);
+            rctx.fillStyle = '#ffffff';
+            rctx.fillRect(0, 0, renderCanvas.width, renderCanvas.height);
+            await page.render({ canvasContext: rctx, viewport: vp }).promise;
+
+            const dataUrl = renderCanvas.toDataURL('image/jpeg', 0.90);
+            const worldH = Math.round(worldWidth * (baseVp.height / baseVp.width));
+            const img = new Image();
+            img.src = dataUrl;
+            imgCache.set(dataUrl, img);
+
+            newElements.push({
+              id: uid('pdf'),
+              type: 'image',
+              isPdfPage: true,
+              pdfPageNum: p,
+              pdfName: file.name,
+              locked: true,
+              x: -worldWidth / 2,
+              y: curY,
+              w: worldWidth,
+              h: worldH,
+              src: dataUrl,
+              strokeColor: 'transparent',
+              opacity: 1
+            });
+            curY += worldH + pageGap;
+          }
+
+          pushHistory();
+          currentPage().elements.push(...newElements);
+          state.selectedIds.clear();
+
+          // Ensure ink is visible on white PDF paper even in Dark Mode
+          if (!state.pdfNightMode && state.strokeColor.toLowerCase() === '#f1f3f5') {
+            state.strokeColor = '#2563eb';
+          }
+          if (state.tool === 'select' || state.tool === 'hand' || state.tool === 'eraser') {
+            setTool('pen');
+          } else {
+            renderToolOptionsBar();
+          }
+
+          renderPagesList();
+          jumpToPdfPage(0);
+          persistState();
+          showToast(`Loaded ${numPages} PDF page${numPages > 1 ? 's' : ''} — ready to write & highlight`);
+        } catch (err) {
+          console.error('PDF load error:', err);
+          showToast('Could not open PDF. Make sure the file is a valid, unlocked PDF.');
+        }
+      }
+
+      const triggerPdfPicker = () => {
+        closeAllFlyouts();
+        document.getElementById('pdf-file-input')?.click();
+      };
+      document.getElementById('btn-pdf-upload')?.addEventListener('click', triggerPdfPicker);
+      document.getElementById('btn-open-pdf-top')?.addEventListener('click', triggerPdfPicker);
+      document.getElementById('pdf-open-another')?.addEventListener('click', triggerPdfPicker);
+
+      document.getElementById('pdf-file-input')?.addEventListener('change', (e) => {
+        const file = (e.target.files || [])[0];
+        if (file) openPdfForStudy(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('pdf-prev-page')?.addEventListener('click', () => {
+        const pages = getPdfPagesOnCurrentBoard();
+        jumpToPdfPage(getCurrentVisiblePdfIndex(pages) - 1, true);
+      });
+      document.getElementById('pdf-next-page')?.addEventListener('click', () => {
+        const pages = getPdfPagesOnCurrentBoard();
+        jumpToPdfPage(getCurrentVisiblePdfIndex(pages) + 1, true);
+      });
+      document.getElementById('pdf-zoom-in')?.addEventListener('click', () => {
+        const cam = getCamera();
+        cam.zoom = Math.min(5, (cam.zoom || 1) * 1.2);
+        updateUI();
+        render();
+      });
+      document.getElementById('pdf-zoom-out')?.addEventListener('click', () => {
+        const cam = getCamera();
+        cam.zoom = Math.max(0.25, (cam.zoom || 1) / 1.2);
+        updateUI();
+        render();
+      });
+      document.getElementById('pdf-zoom-fit')?.addEventListener('click', () => {
+        const pages = getPdfPagesOnCurrentBoard();
+        jumpToPdfPage(getCurrentVisiblePdfIndex(pages), false);
+      });
+      document.getElementById('pdf-lock-toggle')?.addEventListener('click', () => {
+        const pages = getPdfPagesOnCurrentBoard();
+        if (!pages.length) return;
+        const currentlyLocked = pages.every(p => p.locked !== false);
+        const nextLocked = !currentlyLocked;
+        pages.forEach(p => { p.locked = nextLocked; });
+        if (nextLocked) {
+          pages.forEach(p => state.selectedIds.delete(p.id));
+        }
+        persistState();
+        updatePdfStudyBar();
+        render();
+        showToast(nextLocked ? 'PDF locked — safe to draw & erase on top' : 'PDF unlocked — you can move or resize pages');
+      });
+      document.getElementById('pdf-night-toggle')?.addEventListener('click', () => {
+        state.pdfNightMode = !state.pdfNightMode;
+        if (state.pdfNightMode && state.strokeColor.toLowerCase() === '#14161a') {
+          state.strokeColor = '#f1f3f5';
+          renderToolOptionsBar();
+        } else if (!state.pdfNightMode && state.strokeColor.toLowerCase() === '#f1f3f5') {
+          state.strokeColor = '#2563eb';
+          renderToolOptionsBar();
+        }
+        updatePdfStudyBar();
+        render();
+        showToast(state.pdfNightMode ? 'PDF Night Reading on' : 'PDF Paper Mode on');
       });
 
       window.addEventListener('paste', (e) => {
@@ -8223,7 +8635,7 @@
           const btn = document.createElement('button');
           btn.className = 'tool-btn mobile-more-only pinned-dock-tool';
           btn.dataset.pinTool = key;
-          if (key !== 'image') btn.dataset.tool = key;
+          if (key !== 'image' && key !== 'pdf') btn.dataset.tool = key;
           const label = srcItem.dataset.pinLabel || key;
           btn.dataset.tip = `${label} · Drag out to unpin`;
           btn.setAttribute('aria-label', label);
@@ -8235,6 +8647,8 @@
           btn.addEventListener('click', () => {
             if (key === 'image') {
               document.getElementById('image-file-input').click();
+            } else if (key === 'pdf') {
+              document.getElementById('pdf-file-input').click();
             } else {
               setTool(key);
               closeAllFlyouts();
@@ -8556,13 +8970,19 @@
           if (v) v.textContent = `${state.eraserSize}px`;
         });
         bar.querySelector('#opt-clear-page')?.addEventListener('click', () => {
-          if (getElements().length === 0) return;
+          const els = getElements();
+          if (els.length === 0) return;
+          const keptPdf = els.filter(el => el.isPdfPage && el.locked);
+          if (keptPdf.length === els.length) {
+            showToast('No annotations to clear (PDF is locked)');
+            return;
+          }
           pushHistory();
-          currentPage().elements = [];
+          currentPage().elements = keptPdf;
           state.selectedIds.clear();
           persistState();
           render();
-          showToast('Page cleared (Ctrl+Z to undo)');
+          showToast(keptPdf.length ? 'Annotations cleared · PDF kept (Ctrl+Z to undo)' : 'Page cleared (Ctrl+Z to undo)');
         });
         bar.querySelectorAll('[data-fill-color]').forEach(b => b.addEventListener('click', () => {
           state.fillColor = b.dataset.fillColor;
