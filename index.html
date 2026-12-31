@@ -5070,13 +5070,13 @@
               const r1 = Math.hypot(ne.proj.cx - vx, ne.proj.cy - vy);
               if (r0 < 12 || r1 < 12) continue;
               const rMin = Math.min(r0, r1), rMax = Math.max(r0, r1);
-              if (rMin / rMax < 0.42) continue;
+              if (rMin / rMax < 0.58) continue;
 
               const radius = (r0 + r1) / 2;
               const a0 = Math.atan2(ns.proj.cy - vy, ns.proj.cx - vx);
               const a1 = Math.atan2(ne.proj.cy - vy, ne.proj.cx - vx);
               let sweep = normAngle(a1 - a0);
-              if (Math.abs(sweep) < (5 * Math.PI) / 180) continue;
+              if (Math.abs(sweep) < (12 * Math.PI) / 180) continue;
 
               // Check if interior stroke points follow the minor arc (or reflex arc) around (vx, vy)
               const midPt = pts[Math.floor(pts.length / 2)];
@@ -5087,7 +5087,26 @@
               }
               const anticlockwise = sweep < 0;
               const absSweep = Math.abs(sweep);
-              if (absSweep > (350 * Math.PI) / 180) continue;
+              if (absSweep > (340 * Math.PI) / 180) continue;
+
+              // Exact circular-arc outward bow (sagitta) test: rejects straight diagonals across corners!
+              const chordMidX = (ns.proj.cx + ne.proj.cx) / 2;
+              const chordMidY = (ns.proj.cy + ne.proj.cy) / 2;
+              const chordMidR = Math.hypot(chordMidX - vx, chordMidY - vy);
+              const actualMidR = Math.hypot(midPt.x - vx, midPt.y - vy);
+              const expectedBow = (endDist / 2) * Math.tan(Math.min(absSweep, Math.PI * 0.95) / 4);
+              const actualOutwardBow = actualMidR - chordMidR;
+              if (absSweep < Math.PI * 0.95 && actualOutwardBow < Math.max(2.5, expectedBow * 0.52)) continue;
+
+              // Also check perpendicular deviation from the straight chord p0->p1 (reject straight-ish lines)
+              const cdx = p1.x - p0.x, cdy = p1.y - p0.y;
+              const clen = Math.hypot(cdx, cdy) || 1;
+              let maxChordDev = 0;
+              for (const pt of pts) {
+                const dev = Math.abs((pt.x - p0.x) * cdy - (pt.y - p0.y) * cdx) / clen;
+                if (dev > maxChordDev) maxChordDev = dev;
+              }
+              if (maxChordDev < Math.max(3, expectedBow * 0.50)) continue;
 
               let inSector = 0;
               let radErrSum = 0;
@@ -5105,20 +5124,15 @@
                   while (rel < -(Math.PI * 2 - 0.35)) rel += Math.PI * 2;
                 }
                 const frac = rel / sweep;
-                if (frac >= -0.25 && frac <= 1.25 && pr >= radius * 0.45 && pr <= radius * 1.65) {
+                if (frac >= -0.25 && frac <= 1.25 && pr >= radius * 0.65 && pr <= radius * 1.45) {
                   inSector++;
                 }
               }
-              if (minPtR < radius * 0.38) continue;
-              if (inSector / pts.length < 0.72) continue;
+              if (minPtR < radius * 0.62) continue;
+              if (inSector / pts.length < 0.78) continue;
 
               const avgRadErr = radErrSum / pts.length;
-              if (avgRadErr > 0.42) continue;
-
-              // Ensure the stroke bows outward like an arc (or right-angle corner) rather than curving inward toward V
-              const chordMidR = Math.hypot((ns.proj.cx + ne.proj.cx) / 2 - vx, (ns.proj.cy + ne.proj.cy) / 2 - vy);
-              const actualMidR = Math.hypot(midPt.x - vx, midPt.y - vy);
-              if (absSweep < Math.PI * 0.92 && actualMidR < chordMidR * 0.96) continue;
+              if (avgRadErr > 0.22) continue;
 
               const score = (ns.proj.d + ne.proj.d) * 0.5 + avgRadErr * 35 + Math.abs(r0 - r1) * 0.35;
               if (score < bestScore) {
@@ -5230,6 +5244,74 @@
       };
 
       const STORAGE_KEY = 'mindrew_state_v2';
+      const THEME_PALETTES = {
+        light: {
+          ink: ['#14161a', '#2563eb', '#dc2626', '#059669', '#d97706', '#7c3aed'],
+          sidebarStroke: ['#14161a', '#4b5563', '#2563eb', '#dc2626', '#059669', '#d97706', '#7c3aed', '#db2777'],
+          fill: ['transparent', '#ffffff', '#dbeafe', '#d1fae5', '#fef3c7', '#ede9fe'],
+        },
+        dark: {
+          ink: ['#f1f3f5', '#60a5fa', '#f87171', '#34d399', '#fbbf24', '#a78bfa'],
+          sidebarStroke: ['#f1f3f5', '#94a3b8', '#60a5fa', '#f87171', '#34d399', '#fbbf24', '#a78bfa', '#f472b6'],
+          fill: ['transparent', '#1e293b', '#1e3a5f', '#064e3b', '#451a03', '#2e1065'],
+        },
+      };
+
+      const LIGHT_TO_DARK_COLOR = {
+        '#14161a': '#f1f3f5', '#0f172a': '#f1f3f5', '#000000': '#f1f3f5', '#111827': '#f1f3f5',
+        '#4b5563': '#94a3b8',
+        '#2563eb': '#60a5fa',
+        '#dc2626': '#f87171',
+        '#059669': '#34d399',
+        '#d97706': '#fbbf24',
+        '#7c3aed': '#a78bfa',
+        '#db2777': '#f472b6',
+        '#ffffff': '#1e293b',
+        '#dbeafe': '#1e3a5f',
+        '#d1fae5': '#064e3b',
+        '#fef3c7': '#451a03',
+        '#ede9fe': '#2e1065',
+      };
+      const DARK_TO_LIGHT_COLOR = {
+        '#f1f3f5': '#14161a', '#ffffff': '#14161a', '#f8fafc': '#14161a',
+        '#94a3b8': '#4b5563',
+        '#60a5fa': '#2563eb',
+        '#f87171': '#dc2626',
+        '#34d399': '#059669',
+        '#fbbf24': '#d97706',
+        '#a78bfa': '#7c3aed',
+        '#f472b6': '#db2777',
+        '#1e293b': '#ffffff',
+        '#1e3a5f': '#dbeafe',
+        '#064e3b': '#d1fae5',
+        '#451a03': '#fef3c7',
+        '#2e1065': '#ede9fe',
+      };
+
+      function mapColorForTheme(col, theme, isFill = false) {
+        if (!col || col === 'transparent') return col || 'transparent';
+        const lc = String(col).toLowerCase();
+        if (theme === 'dark') {
+          if (isFill && lc === '#ffffff') return '#1e293b';
+          return LIGHT_TO_DARK_COLOR[lc] || col;
+        }
+        if (isFill && lc === '#1e293b') return '#ffffff';
+        if (isFill && lc === '#ffffff') return '#ffffff';
+        return DARK_TO_LIGHT_COLOR[lc] || col;
+      }
+
+      function resolveCanvasStrokeColor(col, isDark) {
+        const lc = String(col || (isDark ? '#f1f3f5' : '#14161a')).toLowerCase();
+        if (isDark) {
+          if (lc === '#14161a' || lc === '#0f172a' || lc === '#000000' || lc === '#111827') return '#f1f3f5';
+          if (lc === '#2563eb') return '#60a5fa';
+          return col || '#f1f3f5';
+        }
+        if (lc === '#f1f3f5' || lc === '#ffffff' || lc === '#f8fafc') return '#14161a';
+        if (lc === '#60a5fa') return '#2563eb';
+        return col || '#14161a';
+      }
+
       const SESSION_HINT_KEY = 'mindrew_welcome_dismissed_session';
       let welcomeCardDismissed = (() => {
         try { return sessionStorage.getItem(SESSION_HINT_KEY) === '1'; } catch { return false; }
@@ -5586,8 +5668,8 @@
         c.save();
         c.globalAlpha = el.opacity ?? 1;
 
-        const strokeCol = (el.strokeColor === '#14161a' && document.documentElement.getAttribute('data-theme') === 'dark')
-          ? '#f1f3f5' : (el.strokeColor || '#14161a');
+        const isDarkTheme = document.documentElement.getAttribute('data-theme') === 'dark';
+        const strokeCol = resolveCanvasStrokeColor(el.strokeColor, isDarkTheme);
 
         if (el.type === 'stroke') {
           if (!el.points || el.points.length < 2) { c.restore(); return; }
@@ -6814,11 +6896,44 @@
           };
         } else if (suggestion.kind === 'shape') {
           if (suggestion.shape === 'line' || suggestion.shape === 'arrow') {
+            const snapToCorner = (px, py) => {
+              let bestX = snapVal(px), bestY = snapVal(py), bestD = 18;
+              const checkPt = (cx, cy) => {
+                const d = Math.hypot(cx - px, cy - py);
+                if (d < bestD) { bestD = d; bestX = cx; bestY = cy; }
+              };
+              for (const el of getElements()) {
+                if (el.hidden) continue;
+                if (el.type === 'line' || el.type === 'arrow') {
+                  checkPt(el.x1, el.y1);
+                  checkPt(el.x2, el.y2);
+                } else if (el.type === 'shape') {
+                  if (el.shape === 'rect' || el.shape === 'square' || el.shape === 'roundrect') {
+                    checkPt(el.x, el.y);
+                    checkPt(el.x + el.w, el.y);
+                    checkPt(el.x + el.w, el.y + el.h);
+                    checkPt(el.x, el.y + el.h);
+                  } else if (el.shape === 'triangle') {
+                    checkPt(el.x + el.w / 2, el.y);
+                    checkPt(el.x + el.w, el.y + el.h);
+                    checkPt(el.x, el.y + el.h);
+                  } else if (el.shape === 'diamond') {
+                    checkPt(el.x + el.w / 2, el.y);
+                    checkPt(el.x + el.w, el.y + el.h / 2);
+                    checkPt(el.x + el.w / 2, el.y + el.h);
+                    checkPt(el.x, el.y + el.h / 2);
+                  }
+                }
+              }
+              return { x: bestX, y: bestY };
+            };
+            const sp1 = snapToCorner(suggestion.x1, suggestion.y1);
+            const sp2 = snapToCorner(suggestion.x2, suggestion.y2);
             created = {
               id: uid(suggestion.shape === 'arrow' ? 'ar' : 'ln'),
               type: suggestion.shape,
-              x1: snapVal(suggestion.x1), y1: snapVal(suggestion.y1),
-              x2: snapVal(suggestion.x2), y2: snapVal(suggestion.y2),
+              x1: sp1.x, y1: sp1.y,
+              x2: sp2.x, y2: sp2.y,
               strokeColor: ref.strokeColor, strokeWidth: ref.strokeWidth, strokeDash: ref.strokeDash, opacity: ref.opacity,
             };
           } else {
@@ -7713,7 +7828,7 @@
         const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
         const textCol = el.type === 'sticky'
           ? '#1f2937'
-          : ((el.strokeColor === '#14161a' && isDark) ? '#f1f3f5' : (el.strokeColor || 'var(--text-primary)'));
+          : resolveCanvasStrokeColor(el.strokeColor, isDark);
         editor.value = el.text || '';
         editor.placeholder = el.type === 'sticky' ? 'Write a note…' : 'Type text…';
         editor.style.display = 'block';
@@ -8104,10 +8219,11 @@
         const t = state.tool;
         const selEls = getElements().filter(e => state.selectedIds.has(e.id));
 
-        const inkColors = ['#14161a', '#2563eb', '#dc2626', '#059669', '#d97706', '#7c3aed'];
+        const activeTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        const inkColors = THEME_PALETTES[activeTheme].ink;
         const hiColors = ['#facc15', '#4ade80', '#f472b6', '#38bdf8', '#fb923c', '#c084fc'];
         const stickyColors = ['#fef08a', '#bbf7d0', '#bfdbfe', '#fbcfe8', '#ddd6fe', '#fed7aa'];
-        const fillColors = ['transparent', '#ffffff', '#dbeafe', '#d1fae5', '#fef3c7', '#ede9fe'];
+        const fillColors = THEME_PALETTES[activeTheme].fill;
 
         const mkColorDots = (colors, activeCol, attr) =>
           colors.map(col => {
@@ -8670,18 +8786,23 @@
         });
       }
 
-      buildSwatches('stroke-swatches', STROKE_PALETTE, (c) => {
-        state.strokeColor = c;
-        document.getElementById('stroke-hex').textContent = c;
-        applyToSelection(el => { el.strokeColor = c; });
-        updateUI();
-      });
-
-      buildSwatches('fill-swatches', FILL_PALETTE, (c) => {
-        state.fillColor = c;
-        applyToSelection(el => { el.fillColor = c; });
-        updateUI();
-      });
+      function rebuildThemeSwatches(theme) {
+        const pal = THEME_PALETTES[theme === 'dark' ? 'dark' : 'light'];
+        buildSwatches('stroke-swatches', pal.sidebarStroke, (c) => {
+          state.strokeColor = c;
+          document.getElementById('stroke-hex').textContent = c;
+          applyToSelection(el => { el.strokeColor = c; });
+          renderToolOptionsBar();
+          updateUI();
+        });
+        buildSwatches('fill-swatches', pal.fill, (c) => {
+          state.fillColor = c;
+          applyToSelection(el => { el.fillColor = c; });
+          renderToolOptionsBar();
+          updateUI();
+        });
+      }
+      rebuildThemeSwatches(document.documentElement.getAttribute('data-theme') || 'light');
 
       function applyToSelection(fn) {
         const sel = getElements().filter(e => state.selectedIds.has(e.id));
@@ -9153,6 +9274,13 @@
         if (fromAutoTick && prev && prev !== t) {
           showToast(`Auto theme switched to ${t === 'dark' ? 'Dark' : 'Light'} mode`);
         }
+        // Dynamically switch active tool stroke/fill colors so tools are always visible in the active theme
+        state.strokeColor = mapColorForTheme(state.strokeColor, t, false);
+        state.fillColor = mapColorForTheme(state.fillColor, t, true);
+        if (typeof rebuildThemeSwatches === 'function') rebuildThemeSwatches(t);
+        if (typeof syncInspector === 'function') syncInspector();
+        if (typeof renderToolOptionsBar === 'function') renderToolOptionsBar();
+        if (typeof updateUI === 'function') updateUI();
         if (typeof updateCanvasCursor === 'function') updateCanvasCursor();
         render();
       }
