@@ -1375,6 +1375,116 @@
       transition: background 0.14s ease, color 0.14s ease;
     }
 
+
+    /* First-time user animated onboarding hint for Recognize & Smart Math */
+    .toggle-coach-tip {
+      position: fixed;
+      z-index: 95;
+      top: 56px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px 7px 12px;
+      border-radius: 12px;
+      background: var(--bg-surface);
+      border: 1px solid rgba(37, 99, 235, 0.35);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.16);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      pointer-events: auto;
+      opacity: 0;
+      animation: coachDropIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.55s forwards, coachFloat 2.6s ease-in-out 1.1s infinite;
+    }
+    [data-theme="dark"] .toggle-coach-tip {
+      border-color: rgba(96, 165, 250, 0.42);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.36);
+    }
+    .toggle-coach-tip::before {
+      content: '';
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      width: 10px;
+      height: 10px;
+      background: var(--bg-surface);
+      border-left: 1px solid rgba(37, 99, 235, 0.35);
+      border-top: 1px solid rgba(37, 99, 235, 0.35);
+      transform: translateX(-50%) rotate(45deg);
+    }
+    [data-theme="dark"] .toggle-coach-tip::before {
+      border-left-color: rgba(96, 165, 250, 0.42);
+      border-top-color: rgba(96, 165, 250, 0.42);
+    }
+    .toggle-coach-tip.hidden {
+      display: none !important;
+    }
+    .toggle-coach-spark {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.55);
+      animation: coachPulseDot 1.6s ease-out infinite;
+      flex-shrink: 0;
+    }
+    .toggle-coach-text {
+      display: inline-block;
+      background: linear-gradient(90deg, var(--text-primary) 0%, var(--accent) 50%, var(--text-primary) 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: coachShimmer 3.2s linear infinite;
+    }
+    .toggle-coach-btn {
+      padding: 2px 8px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(37, 99, 235, 0.10);
+      border: 1px solid rgba(37, 99, 235, 0.24);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .toggle-coach-btn:hover { background: rgba(37, 99, 235, 0.18); }
+    .mode-pill.coach-highlight {
+      animation: coachPillGlow 1.9s ease-in-out infinite;
+    }
+    @keyframes coachDropIn {
+      from { opacity: 0; transform: translate(-50%, -8px) scale(0.96); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    @keyframes coachFloat {
+      0%, 100% { transform: translate(-50%, 0); }
+      50% { transform: translate(-50%, 4px); }
+    }
+    @keyframes coachPulseDot {
+      0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.55); }
+      70% { box-shadow: 0 0 0 7px rgba(37, 99, 235, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+    }
+    @keyframes coachShimmer {
+      0% { background-position: 200% center; }
+      100% { background-position: -200% center; }
+    }
+    @keyframes coachPillGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+      50% { box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.30); }
+    }
+    @media (max-width: 768px) {
+      .toggle-coach-tip {
+        font-size: 11px;
+        padding: 6px 8px 6px 10px;
+        white-space: normal;
+        max-width: calc(100vw - 24px);
+      }
+    }
+
     .showcase-close-btn:hover {
       background: rgba(148, 163, 184, 0.16);
       color: var(--text-primary);
@@ -2266,6 +2376,13 @@
         </button>
       </div>
     </header>
+
+    <!-- First-Time User Animated Hint for Recognize & Smart Math -->
+    <div class="toggle-coach-tip hidden" id="toggle-coach-tip" role="status" aria-live="polite">
+      <span class="toggle-coach-spark"></span>
+      <span class="toggle-coach-text">Tip: Click <strong>Recognize</strong> or <strong>Smart Math</strong> anytime to turn them On or Off</span>
+      <button class="toggle-coach-btn" id="btn-dismiss-toggle-tip" type="button">Got it</button>
+    </div>
 
     <!-- Mobile Quick Bar (Recognize, Smart Math, Zoom controls) -->
     <div class="mobile-quick-bar" aria-label="Mobile quick controls">
@@ -9726,6 +9843,56 @@
       updateUI();
       render();
       renderPagesList();
+
+      // First-time user animated onboarding hint for Recognize & Smart Math toggles
+      (function initToggleCoachTip() {
+        const COACH_KEY = 'mindrew_toggle_hint_seen_v1';
+        const tip = document.getElementById('toggle-coach-tip');
+        const dismissBtn = document.getElementById('btn-dismiss-toggle-tip');
+        if (!tip) return;
+        let seen = false;
+        try { seen = localStorage.getItem(COACH_KEY) === '1'; } catch {}
+        if (seen) return;
+
+        const pills = [
+          document.getElementById('pill-recog'),
+          document.getElementById('pill-math'),
+          document.getElementById('mbl-pill-recog'),
+          document.getElementById('mbl-pill-math'),
+        ].filter(Boolean);
+
+        function positionTip() {
+          if (tip.classList.contains('hidden')) return;
+          const isMobile = window.innerWidth <= 900;
+          const pA = isMobile ? document.getElementById('mbl-pill-recog') : document.getElementById('pill-recog');
+          const pB = isMobile ? document.getElementById('mbl-pill-math') : document.getElementById('pill-math');
+          const rA = pA ? pA.getBoundingClientRect() : null;
+          const rB = pB ? pB.getBoundingClientRect() : null;
+          if (rA && rA.width > 0 && rB && rB.width > 0) {
+            const centerX = (rA.left + rB.right) / 2;
+            const topY = Math.max(rA.bottom, rB.bottom) + 10;
+            const clampedX = Math.max(150, Math.min(window.innerWidth - 150, centerX));
+            tip.style.left = `${clampedX}px`;
+            tip.style.top = `${topY}px`;
+          }
+        }
+
+        function dismissTip() {
+          tip.classList.add('hidden');
+          pills.forEach(p => p.classList.remove('coach-highlight'));
+          try { localStorage.setItem(COACH_KEY, '1'); } catch {}
+          window.removeEventListener('resize', positionTip);
+        }
+
+        tip.classList.remove('hidden');
+        pills.forEach(p => {
+          p.classList.add('coach-highlight');
+          p.addEventListener('click', dismissTip, { once: true });
+        });
+        if (dismissBtn) dismissBtn.addEventListener('click', dismissTip);
+        requestAnimationFrame(positionTip);
+        window.addEventListener('resize', positionTip);
+      })();
 
       // 5-second animated empty-canvas feature showcase (shown at most once per browser session)
       (function initFeatureShowcase() {
